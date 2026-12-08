@@ -1,0 +1,227 @@
+#include <QtTest/QtTest>
+#include "../../src/communication/deterministic_comm.h"
+#include "../../src/communication/fluid/fluid_protocol.h"
+#include "../../src/communication/fluid/fluid_parser.h"
+#include "../fakes/fake_fluidnc_transport.h"
+
+class TestDeterministicComm : public QObject {
+    Q_OBJECT
+
+private slots:
+    void statusPollUsesNoNewline();
+    void statusPollDoesNotAcknowledgeGCode();
+    void acksArriveInFifoOrderById();
+    void pumpNeverExceedsRxBufferLimit();
+    void backgroundPollNeverAppearsInLoggingSignals();
+    void transportDisconnectClearsInFlightQueue();
+    void transportCanBeSwappedBeforeConnect();
+    void statusReportSubstatesAreParsed();
+    void unknownStatusIsNotIdle();
+    void alarmCancelsQueuedLinesWithoutReset();
+    void feedbackMessagesAreForwarded();
+    void bannerMeansControllerRestarted();
+};
+
+// ALARM:n vacía lo que no salió y NO manda Ctrl-X
+void TestDeterministicComm::alarmCancelsQueuedLinesWithoutReset() {
+    FakeFluidNCTransport transport;
+    DeterministicComm comm(nullptr, &transport);
+    QVERIFY(comm.connect("FAKE", 115200));
+    QSignalSpy alarmSpy(comm.getEvents(), &CommEvents::alarmRaised);
+
+    for (int i = 0; i < 40; ++i) {
+        comm.enqueueCommand(QString("G1 X%1 Y%1 Z%1 F500").arg(i), CommandType::GCODE);
+    }
+    QVERIFY(comm.queuedCount() > 0);   // el búfer de 127 bytes no deja salir todo
+    const int sentBefore = transport.sentRaw().size();
+
+    transport.emitFrame("ALARM:1");
+    QCOMPARE(alarmSpy.size(), 1);
+    QCOMPARE(alarmSpy.first().at(0).toInt(), 1);
+    QCOMPARE(comm.queuedCount(), 0);
+
+    QTest::qWait(50);   // llegan los ok de lo que ya estaba en vuelo
+    QCOMPARE(transport.sentRaw().size(), sentBefore);
+    QVERIFY(!transport.sentRaw().contains(QString(QChar(0x18))));
+}
+
+void TestDeterministicComm::feedbackMessagesAreForwarded() {
+    FakeFluidNCTransport transport;
+    DeterministicComm comm(nullptr, &transport);
+    QVERIFY(comm.connect("FAKE", 115200));
+    QSignalSpy msgSpy(comm.getEvents(), &CommEvents::feedbackMessage);
+
+    transport.emitFrame("[MSG:Homed:Z]");
+    transport.emitFrame("[MSG:INFO: ALARM: Hard Limit]");
+    QCOMPARE(msgSpy.size(), 2);
+    QCOMPARE(msgSpy.at(0).at(0).toString(), QString("Homed:Z"));
+}
+
+void TestDeterministicComm::bannerMeansControllerRestarted() {
+    FakeFluidNCTransport transport;
+    DeterministicComm comm(nullptr, &transport);
+    QVERIFY(comm.connect("FAKE", 115200));
+    QSignalSpy restartSpy(comm.getEvents(), &CommEvents::controllerRestarted);
+
+    transport.emitFrame("Grbl 3.9 [FluidNC v3.9.1 (wifi) '$' for help]");
+    QCOMPARE(restartSpy.size(), 1);
+}
+
+// FluidNC manda "Hold:0" (frenando) o "Door:1": antes caían en IDLE
+void TestDeterministicComm::statusReportSubstatesAreParsed() {
+    FakeFluidNCTransport transport;
+    DeterministicComm comm(nullptr, &transport);
+    QVERIFY(comm.connect("FAKE", 115200));
+    QSignalSpy stateSpy(comm.getEvents(), &CommEvents::robotStateChanged);
+
+    transport.emitFrame("<Hold:0|MPos:10.000,20.000,30.000|FS:0,0>");
+    transport.emitFrame("<Door:1|MPos:10.000,20.000,30.000|FS:0,0>");
+    transport.emitFrame("<Jog|MPos:10.000,20.000,30.000|FS:500,0>");
+    transport.emitFrame("<Idle|MPos:10.000,20.000,30.000|FS:0,0>");
+
+    QCOMPARE(stateSpy.size(), 4);
+    QCOMPARE(stateSpy.at(0).at(0).value<RobotState>(), RobotState::HOLD);
+    QCOMPARE(stateSpy.at(1).at(0).value<RobotState>(), RobotState::DOOR);
+    QCOMPARE(stateSpy.at(2).at(0).value<RobotState>(), RobotState::JOG);
+    QCOMPARE(stateSpy.at(3).at(0).value<RobotState>(), RobotState::IDLE);
+}
+
+void TestDeterministicComm::unknownStatusIsNotIdle() {
+    QCOMPARE(FluidParser::parseRobotState("Tool"), RobotState::UNKNOWN);
+    QCOMPARE(FluidParser::parseRobotState(""), RobotState::UNKNOWN);
+    QCOMPARE(FluidParser::parseRobotState("Hold:1"), RobotState::HOLD);
+}
+
+void TestDeterministicComm::statusPollUsesNoNewline() {
+    FakeFluidNCTransport transport;
+    DeterministicComm comm(nullptr, &transport);
+    QVERIFY(comm.connect("FAKE", 115200));
+
+    QVERIFY(comm.sendRealtime(FluidProtocol::STATUS_REQUEST, CommandType::STATUS_REQUEST, /*silent=*/true));
+
+    QCOMPARE(transport.sentRaw().size(), 1);
+    QCOMPARE(transport.sentRaw().first(), QString("?"));
+}
+
+void TestDeterministicComm::statusPollDoesNotAcknowledgeGCode() {
+    FakeFluidNCTransport transport;
+    DeterministicComm comm(nullptr, &transport);
+    QVERIFY(comm.connect("FAKE", 115200));
+
+    QSignalSpy ackSpy(comm.getEvents(), &CommEvents::lineAcknowledged);
+
+    int id = comm.enqueueCommand("G1 X10 F500", CommandType::GCODE);
+    QVERIFY(id >= 0);
+
+    // Simula el poll de estado disparándose en medio del envío, como el
+    // QTimer real cada 250ms.
+    comm.sendRealtime(FluidProtocol::STATUS_REQUEST, CommandType::STATUS_REQUEST, /*silent=*/true);
+
+    QVERIFY(ackSpy.wait(1000));
+    QCOMPARE(ackSpy.count(), 1);
+    QList<QVariant> ack = ackSpy.takeFirst();
+    QCOMPARE(ack.at(0).toInt(), id);
+    QCOMPARE(ack.at(1).value<CommandType>(), CommandType::GCODE);
+    QCOMPARE(ack.at(2).toBool(), true);
+}
+
+void TestDeterministicComm::acksArriveInFifoOrderById() {
+    FakeFluidNCTransport transport;
+    DeterministicComm comm(nullptr, &transport);
+    QVERIFY(comm.connect("FAKE", 115200));
+
+    QSignalSpy ackSpy(comm.getEvents(), &CommEvents::lineAcknowledged);
+
+    int id1 = comm.enqueueCommand("G1 X10 F500", CommandType::GCODE);
+    int id2 = comm.enqueueCommand("G1 Y10 F500", CommandType::GCODE);
+    int id3 = comm.enqueueCommand("G1 Z10 F500", CommandType::GCODE);
+
+    while (ackSpy.count() < 3) {
+        QVERIFY(ackSpy.wait(1000));
+    }
+
+    QCOMPARE(ackSpy.at(0).at(0).toInt(), id1);
+    QCOMPARE(ackSpy.at(1).at(0).toInt(), id2);
+    QCOMPARE(ackSpy.at(2).at(0).toInt(), id3);
+}
+
+void TestDeterministicComm::pumpNeverExceedsRxBufferLimit() {
+    FakeFluidNCTransport transport;
+    DeterministicComm comm(nullptr, &transport);
+    QVERIFY(comm.connect("FAKE", 115200));
+
+    QSignalSpy ackSpy(comm.getEvents(), &CommEvents::lineAcknowledged);
+
+    const int lineCount = 40;
+    for (int i = 0; i < lineCount; ++i) {
+        comm.enqueueCommand(QString("G1 X%1 Y%2 Z%3 F500").arg(i).arg(i).arg(i), CommandType::GCODE);
+    }
+
+    while (ackSpy.count() < lineCount) {
+        QVERIFY(ackSpy.wait(2000));
+    }
+
+    QVERIFY(transport.maxBytesInFlightSeen() <= 127);
+}
+
+void TestDeterministicComm::backgroundPollNeverAppearsInLoggingSignals() {
+    FakeFluidNCTransport transport;
+    DeterministicComm comm(nullptr, &transport);
+    QVERIFY(comm.connect("FAKE", 115200)); // arranca el QTimer interno de 250ms
+
+    QSignalSpy sentSpy(&comm, &DeterministicComm::commandSent);
+    QSignalSpy responseSpy(&comm, &DeterministicComm::responseReceived);
+
+    QTest::qWait(600); // deja pasar >2 ciclos del poll de 250ms
+
+    QCOMPARE(sentSpy.count(), 0);
+    QCOMPARE(responseSpy.count(), 0);
+}
+
+void TestDeterministicComm::transportDisconnectClearsInFlightQueue() {
+    FakeFluidNCTransport transport;
+    DeterministicComm comm(nullptr, &transport);
+    QVERIFY(comm.connect("FAKE", 115200));
+
+    int oldId = comm.enqueueCommand("G1 X10 F500", CommandType::GCODE);
+    QVERIFY(oldId >= 0);
+
+    QSignalSpy commStateSpy(comm.getEvents(), &CommEvents::commStateChanged);
+
+    // Simula una desconexión espontánea del transporte (p.ej. USB desenchufado),
+    // sin pasar por DeterministicComm::disconnect().
+    transport.disconnect();
+
+    QCOMPARE(commStateSpy.count(), 1);
+    QCOMPARE(comm.getState(), CommState::DISCONNECTED);
+
+    // Reconectar y encolar una línea nueva no debe arrastrar ningún ack mal
+    // atribuido de la línea vieja descartada.
+    QSignalSpy ackSpy(comm.getEvents(), &CommEvents::lineAcknowledged);
+    QVERIFY(comm.connect("FAKE", 115200));
+    int newId = comm.enqueueCommand("G1 Y10 F500", CommandType::GCODE);
+    QVERIFY(newId >= 0);
+
+    QVERIFY(ackSpy.wait(1000));
+    QCOMPARE(ackSpy.count(), 1);
+    QCOMPARE(ackSpy.first().at(0).toInt(), newId);
+}
+
+void TestDeterministicComm::transportCanBeSwappedBeforeConnect() {
+    FakeFluidNCTransport transport1;
+    FakeFluidNCTransport transport2;
+    DeterministicComm comm(nullptr, &transport1);
+
+    comm.setTransport(&transport2);
+    QVERIFY(comm.connect("FAKE", 115200));
+
+    QVERIFY(transport2.isConnected());
+    QVERIFY(!transport1.isConnected());
+
+    comm.enqueueCommand("G1 X10 F500", CommandType::GCODE);
+    QCOMPARE(transport1.sentRaw().size(), 0);
+    QVERIFY(transport2.sentRaw().size() >= 1);
+}
+
+QTEST_GUILESS_MAIN(TestDeterministicComm)
+#include "test_deterministic_comm.moc"

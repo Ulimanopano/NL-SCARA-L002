@@ -1,0 +1,30 @@
+# Carpetas que no se suben (solo APP y FluidNC van al repositorio)
+/PCB-Kicad/
+/SolidWorks/
+
+# FluidNC: salida de compilación de PlatformIO
+FluidNC/.pio/
+FluidNC/.platformio-home/
+FluidNC/CHAT_HISTORY_*.md
+FluidNC/CodeCoverage.cov
+
+# Dependencias de Node
+node_modules/
+
+# Compilación de la app (CMake / Qt / Visual Studio)
+build/
+build-*/
+cmake-build-*/
+out/
+.vs/
+CMakeUserPresets.json
+*.user
+
+# Python
+__pycache__/
+*.pyc
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

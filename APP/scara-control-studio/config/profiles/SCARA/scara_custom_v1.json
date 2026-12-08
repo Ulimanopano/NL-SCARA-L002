@@ -1,0 +1,64 @@
+{
+  "profile_info": {
+    "name": "SCARA Custom v1",
+    "type": "SCARA",
+    "version": "1.1.0",
+    "description": "Brazo SCARA personalizado 228mm+136.5mm — FluidNC ESP32"
+  },
+  "geometry": {
+    "links": [
+      {"id": "link1", "length": 228},
+      {"id": "link2", "length": 136.5}
+    ],
+    "z_axis": {"min": 0, "max": 170},
+    "workspace": {"max_reach": 364.5}
+  },
+  "kinematics": {
+    "joints": [
+      {"id": "theta1", "type": "revolute", "min": 0, "max": 171, "max_velocity": 1000},
+      {"id": "theta2", "type": "revolute", "min": 0, "max": 291, "max_velocity": 1000},
+      {"id": "z", "type": "prismatic", "min": 0, "max": 170, "max_velocity": 1000}
+    ],
+    "homing": {
+      "home_position": {"x": 0, "y": 364.5, "z": 170}
+    },
+    "angle_offset": {
+      "theta1": 0.0,
+      "theta2": 55.5,
+      "_comment": "theta_fisico = theta_math + offset. theta2=55.5 confirmado en hardware (extendido: fisico=145.5, math=90). theta1=0 confirmado (extendido = mismo 90 en ambos marcos). Signo de theta2 PENDIENTE de verificar: si el codo gira al reves, cambiar a formula offset-theta_math y ajustar el valor aqui."
+    }
+  },
+  "tool": {
+    "power": {"max": 255, "min": 0, "default": 100}
+  },
+  "safety": {
+    "dead_zone_radius": 50
+  },
+  "motion": {
+    "_comment": "work_z: altura de corte. safe_z: altura minima para desplazarse al empezar y terminar. segment_length: las rectas se parten en tramos de este largo (mm).",
+    "work_z": 3,
+    "safe_z": 10,
+    "segment_length": 1.0
+  },
+  "communication": {
+    "serial": {"port": "COM3", "baudrate": 115200},
+    "wifi": {"ip": "", "port": 23},
+    "calibration": {
+      "theta2_switch_position": 291,
+      "work_position": {"theta1": 85, "theta2": 145, "z": 85},
+      "sequence": {
+        "animation_positions": [
+          {"x": 0, "y": 0, "z": 170},
+          {"x": 0, "y": 0, "z": 10},
+          {"action": "fold_arm"},
+          {"action": "extend_arm"},
+          {"x": 364, "y": 0, "z": 100},
+          {"x": 0, "y": 364, "z": 100},
+          {"x": -364, "y": 0, "z": 100},
+          {"x": 0, "y": 364, "z": 170}
+        ]
+      }
+    },
+    "home_position": {"theta1": 171, "theta2": 291, "z": 170}
+  }
+}

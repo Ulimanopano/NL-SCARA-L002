@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="css/style.css" rel="stylesheet">
+    <title>FluidNC Energy Dashboard</title>
+    <style>
+        body { background-color: #1a1a1a; color: #eee; font-family: sans-serif; }
+        .dashboard-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; padding: 20px; }
+        .power-card {
+            background: #2d2d2d; border-radius: 15px; padding: 20px; width: 200px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5); text-align: center; border: 1px solid #444;
+        }
+        .axis-label { font-size: 1.5em; font-weight: bold; margin-bottom: 15px; display: block; }
+        .meter-container { background: #111; height: 30px; border-radius: 15px; overflow: hidden; position: relative; margin-bottom: 10px; border: 1px solid #000; }
+        .meter-bar { height: 100%; width: 0%; transition: width 0.3s ease; }
+        .amp-value { font-family: 'Courier New', monospace; font-size: 1.2em; color: #aaa; }
+
+        .color-x { background-color: #ff4d4d; box-shadow: 0 0 10px #ff4d4d; }
+        .color-y { background-color: #4dff4d; box-shadow: 0 0 10px #4dff4d; }
+        .color-z { background-color: #4d4dff; box-shadow: 0 0 10px #4d4dff; }
+        .color-tool { background-color: #bf00ff; box-shadow: 0 0 10px #bf00ff; }
+
+        .status-panel { background: #2d2d2d; margin: 20px; padding: 15px; border-radius: 10px; text-align: center; border: 1px solid #444; }
+        .btn-refresh { background: #444; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        .btn-refresh:hover { background: #666; }
+    </style>
+</head>
+<body>
+    <div class="status-panel">
+        <h2>⚡ Monitoreo de Corriente FluidNC</h2>
+        <div id="connection-status">Conectando al ESP32...</div>
+        <button class="btn-refresh" onclick="location.reload()">Reiniciar Monitor</button>
+    </div>
+
+    <div class="dashboard-container">
+        <div class="power-card">
+            <span class="axis-label" style="color: #ff4d4d;">EJE X</span>
+            <div class="meter-container"><div id="bar-x" class="meter-bar color-x"></div></div>
+            <span id="val-x" class="amp-value">0.00 A</span>
+        </div>
+        <div class="power-card">
+            <span class="axis-label" style="color: #4dff4d;">EJE Y</span>
+            <div class="meter-container"><div id="bar-y" class="meter-bar color-y"></div></div>
+            <span id="val-y" class="amp-value">0.00 A</span>
+        </div>
+        <div class="power-card">
+            <span class="axis-label" style="color: #4d4dff;">EJE Z</span>
+            <div class="meter-container"><div id="bar-z" class="meter-bar color-z"></div></div>
+            <span id="val-z" class="amp-value">0.00 A</span>
+        </div>
+        <div class="power-card">
+            <span class="axis-label" style="color: #bf00ff;">TOOL / LASER</span>
+            <div class="meter-container"><div id="bar-tool" class="meter-bar color-tool"></div></div>
+            <span id="val-tool" class="amp-value">0.00 A</span>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        // Lógica específica para el Dashboard de Energía
+        function updateEnergyDashboard(response) {
+            // Buscamos la cadena |Imot:x.xx,y.yy,z.zz,t.tt
+            const regex = /\|Imot:([-0-9.]+),([-0-9.]+),([-0-9.]+),([-0-9.]+)/;
+            const match = response.match(regex);
+
+            if (match) {
+                const amps = {
+                    x: parseFloat(match[1]),
+                    y: parseFloat(match[2]),
+                    z: parseFloat(match[3]),
+                    tool: parseFloat(match[4])
+                };
+
+                const maxAmps = 2.0; // Límite para el 100% de la barra
+
+                updateMeter('x', amps.x, maxAmps);
+                updateMeter('y', amps.y, maxAmps);
+                updateMeter('z', amps.z, maxAmps);
+                updateMeter('tool', amps.tool, maxAmps);
+
+                document.getElementById('connection-status').innerHTML = "🟢 Conectado - Actualizando en tiempo real";
+            } else {
+                document.getElementById('connection-status').innerHTML = "🟡 Esperando datos de corriente... (Envíe '?' al ESP32)";
+            }
+        }
+
+        function updateMeter(id, value, max) {
+            const bar = document.getElementById('bar-' + id);
+            const text = document.getElementById('val-' + id);
+            const percentage = Math.min((value / max) * 100, 100);
+            bar.style.width = percentage + "%";
+            text.innerHTML = value.toFixed(2) + " A";
+        }
+
+        // Sobrescribimos la función de mensaje del websocket para alimentar el dashboard
+        const originalOnMessage = ws_source.onmessage;
+        ws_source.onmessage = function(e) {
+            if (originalOnMessage) originalOnMessage(e);
+            if (typeof e.data === 'string') {
+                updateEnergyDashboard(e.data);
+            }
+        };
+
+        // Pedir estado cada 1 segundo automáticamente
+        setInterval(() => {
+            if (websocket_started) {
+                ws_source.send("?");
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

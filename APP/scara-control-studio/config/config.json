@@ -1,0 +1,27 @@
+{
+  "scara_config": {
+    "link1_length": 250,
+    "link2_length": 200,
+    "z_min": 0,
+    "z_max": 400,
+    "theta1_min": -180,
+    "theta1_max": 180,
+    "theta2_min": -180,
+    "theta2_max": 180
+  },
+  "laser_config": {
+    "max_power": 255,
+    "default_power": 100,
+    "min_power": 0
+  },
+  "safety": {
+    "workspace_radius": 450,
+    "emergency_stop_enabled": true
+  },
+  "communication": {
+    "serial_port": "COM3",
+    "baud_rate": 115200,
+    "wifi_ip": "192.168.0.1",
+    "wifi_port": 23
+  }
+}

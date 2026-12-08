@@ -1,0 +1,1333 @@
+{
+  "version": 1,
+  "units": "mm",
+  "pose": "Pose de dibujo del CAD: brazo extendido hacia +X, Z arriba, origen en el eje J1.",
+  "note": "body = cuerpo que se mueve (ScaraModel); group = grupo educativo; explode (grupo) = separación entre grupos; explode (pieza) = separación dentro de su grupo. Los desplazamientos se multiplican por un factor de 0 a 1.",
+  "groups": [
+    {
+      "id": "base",
+      "name": "Base y giro J1",
+      "explode": [
+        0,
+        0,
+        0
+      ],
+      "summary": "Es la parte fija. Sostiene todo el robot y aloja el motor y las bandas que giran la columna (articulación J1, rotacional)."
+    },
+    {
+      "id": "z",
+      "name": "Eje prismático Z",
+      "explode": [
+        0,
+        0,
+        130
+      ],
+      "summary": "Articulación prismática: un carro sube y baja por cuatro varillas, empujado por un tornillo. Toda la columna gira junto con J1."
+    },
+    {
+      "id": "link1",
+      "name": "Eslabón 1",
+      "explode": [
+        130,
+        0,
+        130
+      ],
+      "summary": "Primer brazo: 228 mm entre los ejes J1 y J2. Sube y baja con el carro y lleva el motor que mueve J2."
+    },
+    {
+      "id": "link2",
+      "name": "Eslabón 2",
+      "explode": [
+        270,
+        0,
+        40
+      ],
+      "summary": "Segundo brazo: gira sobre J2 (rotacional) y lleva la herramienta a 136.5 mm de ese eje."
+    }
+  ],
+  "functions": [
+    {
+      "id": "base_estructura",
+      "group": "base",
+      "name": "Estructura",
+      "summary": "El cuerpo fijo donde se monta todo."
+    },
+    {
+      "id": "base_reduccion",
+      "group": "base",
+      "name": "Motor y reducción de J1 (20:1)",
+      "summary": "Dos etapas de banda: 20→80 dientes (4:1) y 22→110 dientes (5:1). El motor da 20 vueltas por cada vuelta de la columna: gira 20 veces más lento, con hasta 20 veces más par (menos las pérdidas)."
+    },
+    {
+      "id": "base_apoyo",
+      "group": "base",
+      "name": "Apoyo del giro J1",
+      "summary": "Rodamientos que dejan girar la columna sin holgura mientras cargan su peso."
+    },
+    {
+      "id": "base_salida",
+      "group": "base",
+      "name": "Salida del giro J1",
+      "summary": "Une la polea grande con la columna para que giren como una sola pieza."
+    },
+    {
+      "id": "base_sensores",
+      "group": "base",
+      "name": "Fines de carrera de J1",
+      "summary": "Interruptores que marcan los dos extremos del recorrido de J1."
+    },
+    {
+      "id": "z_guias",
+      "group": "z",
+      "name": "Guías lineales",
+      "summary": "Cuatro varillas lisas obligan al carro a moverse solo en vertical."
+    },
+    {
+      "id": "z_husillo",
+      "group": "z",
+      "name": "Motor y tornillo",
+      "summary": "Convierte el giro del motor en movimiento lineal."
+    },
+    {
+      "id": "z_carro",
+      "group": "z",
+      "name": "Carro móvil",
+      "summary": "Lo que sube y baja. Sobre él va montado el eslabón 1."
+    },
+    {
+      "id": "z_estructura",
+      "group": "z",
+      "name": "Tapas y soportes",
+      "summary": "Mantienen las varillas paralelas y cierran la columna por arriba y por abajo."
+    },
+    {
+      "id": "z_sensor",
+      "group": "z",
+      "name": "Fin de carrera de Z",
+      "summary": "Referencia de altura para el homing."
+    },
+    {
+      "id": "l1_estructura",
+      "group": "link1",
+      "name": "Estructura",
+      "summary": "La viga del primer brazo y su tapa."
+    },
+    {
+      "id": "l1_reduccion",
+      "group": "link1",
+      "name": "Motor y reducción de J2 (16:1)",
+      "summary": "Dos etapas de banda: 20→80 dientes (4:1) y 23→92 dientes (4:1). El motor da 16 vueltas por cada vuelta del eslabón 2."
+    },
+    {
+      "id": "l1_articulacion",
+      "group": "link1",
+      "name": "Rodamientos de J2",
+      "summary": "Soportan el eslabón 2 en voladizo y lo dejan girar suave."
+    },
+    {
+      "id": "l1_sensor",
+      "group": "link1",
+      "name": "Fin de carrera de J2",
+      "summary": "Referencia del codo para el homing."
+    },
+    {
+      "id": "l2_estructura",
+      "group": "link2",
+      "name": "Estructura",
+      "summary": "La viga del segundo brazo y su tapa."
+    },
+    {
+      "id": "l2_union",
+      "group": "link2",
+      "name": "Unión con el giro J2",
+      "summary": "La polea y el acoplamiento que reciben el movimiento y lo pasan al brazo."
+    }
+  ],
+  "parts": [
+    {
+      "id": "base_base_1",
+      "file": "base_base_1.stl",
+      "name": "Base (impresa en PLA)",
+      "body": "base",
+      "material": "printed",
+      "group": "base",
+      "function": "base_estructura",
+      "description": "Cuerpo fijo del robot. Aloja el motor de J1, las bandas, los rodamientos y los fines de carrera. El origen de coordenadas está sobre su eje J1.",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "base_ball_bearing_608_8x22x7mm_1",
+      "file": "base_ball_bearing_608_8x22x7mm_1.stl",
+      "name": "Rodamiento 608 (superior)",
+      "body": "base",
+      "material": "metal",
+      "group": "base",
+      "function": "base_reduccion",
+      "description": "Segundo apoyo del eje intermedio: con dos rodamientos el eje no se ladea al tensar las bandas.",
+      "explode": [
+        0,
+        0,
+        70
+      ]
+    },
+    {
+      "id": "base_ball_bearing_608_8x22x7mm_2",
+      "file": "base_ball_bearing_608_8x22x7mm_2.stl",
+      "name": "Rodamiento 608 (inferior)",
+      "body": "base",
+      "material": "metal",
+      "group": "base",
+      "function": "base_reduccion",
+      "description": "Rodamiento de 8 × 22 × 7 mm del eje intermedio.",
+      "explode": [
+        0,
+        0,
+        -88
+      ]
+    },
+    {
+      "id": "base_gt2_belt_200mm_1",
+      "file": "base_gt2_belt_200mm_1.stl",
+      "name": "Banda GT2 de 200 mm (1.ª etapa)",
+      "body": "base",
+      "material": "belt",
+      "group": "base",
+      "function": "base_reduccion",
+      "description": "Banda dentada de paso 2 mm: une la polea del motor con la polea doble sin patinar.",
+      "explode": [
+        0,
+        0,
+        -130
+      ]
+    },
+    {
+      "id": "base_gt2_belt_300mm_2_1",
+      "file": "base_gt2_belt_300mm_2_1.stl",
+      "name": "Banda GT2 de 300 mm (2.ª etapa)",
+      "body": "base",
+      "material": "belt",
+      "group": "base",
+      "function": "base_reduccion",
+      "description": "Lleva el movimiento de la polea doble a la polea grande de J1.",
+      "explode": [
+        0,
+        0,
+        -90
+      ]
+    },
+    {
+      "id": "base_gt2_pulley_22_80_teeth_1",
+      "file": "base_gt2_pulley_22_80_teeth_1.stl",
+      "name": "Polea doble 80 / 22 dientes",
+      "body": "base",
+      "material": "printed",
+      "group": "base",
+      "function": "base_reduccion",
+      "description": "Recibe la primera banda en 80 dientes y entrega la segunda con 22: es el paso intermedio de la reducción.",
+      "explode": [
+        0,
+        0,
+        -165
+      ]
+    },
+    {
+      "id": "base_gt2_pulley_parametric_1",
+      "file": "base_gt2_pulley_parametric_1.stl",
+      "name": "Polea del motor (20 dientes)",
+      "body": "base",
+      "material": "metal",
+      "group": "base",
+      "function": "base_reduccion",
+      "description": "Va en el eje del motor y empuja la primera banda.",
+      "explode": [
+        0,
+        0,
+        -195
+      ]
+    },
+    {
+      "id": "base_m8_45mm_bolts_1",
+      "file": "base_m8_45mm_bolts_1.stl",
+      "name": "Tornillo M8 × 45 (eje intermedio)",
+      "body": "base",
+      "material": "metal",
+      "group": "base",
+      "function": "base_reduccion",
+      "description": "Sirve de eje a la polea doble.",
+      "explode": [
+        0,
+        0,
+        -255
+      ]
+    },
+    {
+      "id": "base_m8_lock_nut_1",
+      "file": "base_m8_lock_nut_1.stl",
+      "name": "Tuerca de seguridad M8",
+      "body": "base",
+      "material": "metal",
+      "group": "base",
+      "function": "base_reduccion",
+      "description": "Su inserto de nylon evita que se afloje con la vibración.",
+      "explode": [
+        0,
+        0,
+        110
+      ]
+    },
+    {
+      "id": "base_m8_washer_1",
+      "file": "base_m8_washer_1.stl",
+      "name": "Arandela M8",
+      "body": "base",
+      "material": "metal",
+      "group": "base",
+      "function": "base_reduccion",
+      "description": "Separa la polea doble del rodamiento para que no rocen.",
+      "explode": [
+        0,
+        0,
+        -108
+      ]
+    },
+    {
+      "id": "base_stepper_nema_17_20mm_shaft_1",
+      "file": "base_stepper_nema_17_20mm_shaft_1.stl",
+      "name": "Motor de J1 (NEMA 17)",
+      "body": "base",
+      "material": "motor",
+      "group": "base",
+      "function": "base_reduccion",
+      "description": "Motor a pasos que mueve el hombro. Avanza en pasos fijos, por eso el control sabe cuánto giró contando pulsos, sin medir la posición real.",
+      "explode": [
+        0,
+        0,
+        150
+      ]
+    },
+    {
+      "id": "base_ball_bearing_35x47x7mm_1",
+      "file": "base_ball_bearing_35x47x7mm_1.stl",
+      "name": "Rodamiento radial 35 × 47",
+      "body": "base",
+      "material": "metal",
+      "group": "base",
+      "function": "base_apoyo",
+      "description": "Centra el eje de J1 y resiste las fuerzas laterales.",
+      "explode": [
+        0,
+        0,
+        70
+      ]
+    },
+    {
+      "id": "base_thrust_bearing_40x60x13_1",
+      "file": "base_thrust_bearing_40x60x13_1.stl",
+      "name": "Rodamiento axial 40 × 60 (inferior)",
+      "body": "base",
+      "material": "metal",
+      "group": "base",
+      "function": "base_apoyo",
+      "description": "Un rodamiento axial soporta fuerzas a lo largo del eje. Este evita que la columna se levante cuando el brazo hace palanca.",
+      "explode": [
+        0,
+        0,
+        -90
+      ]
+    },
+    {
+      "id": "base_thrust_bearing_40x60x13_2",
+      "file": "base_thrust_bearing_40x60x13_2.stl",
+      "name": "Rodamiento axial 40 × 60 (superior)",
+      "body": "base",
+      "material": "metal",
+      "group": "base",
+      "function": "base_apoyo",
+      "description": "Carga el peso de la columna y los brazos mientras giran.",
+      "explode": [
+        0,
+        0,
+        110
+      ]
+    },
+    {
+      "id": "column_gt2_pulley_110_teeth_j1_1",
+      "file": "column_gt2_pulley_110_teeth_j1_1.stl",
+      "name": "Polea de J1 (110 dientes)",
+      "body": "column",
+      "material": "printed",
+      "group": "base",
+      "function": "base_salida",
+      "description": "La polea grande: gira lo mismo que la columna. Está bajo la base.",
+      "explode": [
+        0,
+        0,
+        -180
+      ]
+    },
+    {
+      "id": "column_j1_coupler_1",
+      "file": "column_j1_coupler_1.stl",
+      "name": "Acoplamiento de J1",
+      "body": "column",
+      "material": "printed",
+      "group": "base",
+      "function": "base_salida",
+      "description": "Plataforma inferior de la columna. Los tornillos la aprietan contra la polea a través de los rodamientos.",
+      "explode": [
+        0,
+        0,
+        180
+      ]
+    },
+    {
+      "id": "column_m4_60mm_bolts_1",
+      "file": "column_m4_60mm_bolts_1.stl",
+      "name": "Tornillo M4 × 60 (1 de 4)",
+      "body": "column",
+      "material": "metal",
+      "group": "base",
+      "function": "base_salida",
+      "description": "Atraviesa el eje de J1 y une el acoplamiento con la polea de 110 dientes.",
+      "explode": [
+        0,
+        0,
+        270
+      ]
+    },
+    {
+      "id": "column_m4_60mm_bolts_2",
+      "file": "column_m4_60mm_bolts_2.stl",
+      "name": "Tornillo M4 × 60 (2 de 4)",
+      "body": "column",
+      "material": "metal",
+      "group": "base",
+      "function": "base_salida",
+      "description": "Atraviesa el eje de J1 y une el acoplamiento con la polea de 110 dientes.",
+      "explode": [
+        0,
+        0,
+        270
+      ]
+    },
+    {
+      "id": "column_m4_60mm_bolts_3",
+      "file": "column_m4_60mm_bolts_3.stl",
+      "name": "Tornillo M4 × 60 (3 de 4)",
+      "body": "column",
+      "material": "metal",
+      "group": "base",
+      "function": "base_salida",
+      "description": "Atraviesa el eje de J1 y une el acoplamiento con la polea de 110 dientes.",
+      "explode": [
+        0,
+        0,
+        270
+      ]
+    },
+    {
+      "id": "column_m4_60mm_bolts_4",
+      "file": "column_m4_60mm_bolts_4.stl",
+      "name": "Tornillo M4 × 60 (4 de 4)",
+      "body": "column",
+      "material": "metal",
+      "group": "base",
+      "function": "base_salida",
+      "description": "Atraviesa el eje de J1 y une el acoplamiento con la polea de 110 dientes.",
+      "explode": [
+        0,
+        0,
+        270
+      ]
+    },
+    {
+      "id": "column_m4_lock_nut_1",
+      "file": "column_m4_lock_nut_1.stl",
+      "name": "Tuerca de seguridad M4 (1 de 4)",
+      "body": "column",
+      "material": "metal",
+      "group": "base",
+      "function": "base_salida",
+      "description": "Sujeta el tornillo del eje J1 sin aflojarse.",
+      "explode": [
+        0,
+        0,
+        -230
+      ]
+    },
+    {
+      "id": "column_m4_lock_nut_2",
+      "file": "column_m4_lock_nut_2.stl",
+      "name": "Tuerca de seguridad M4 (2 de 4)",
+      "body": "column",
+      "material": "metal",
+      "group": "base",
+      "function": "base_salida",
+      "description": "Sujeta el tornillo del eje J1 sin aflojarse.",
+      "explode": [
+        0,
+        0,
+        -230
+      ]
+    },
+    {
+      "id": "column_m4_lock_nut_3",
+      "file": "column_m4_lock_nut_3.stl",
+      "name": "Tuerca de seguridad M4 (3 de 4)",
+      "body": "column",
+      "material": "metal",
+      "group": "base",
+      "function": "base_salida",
+      "description": "Sujeta el tornillo del eje J1 sin aflojarse.",
+      "explode": [
+        0,
+        0,
+        -230
+      ]
+    },
+    {
+      "id": "column_m4_lock_nut_4",
+      "file": "column_m4_lock_nut_4.stl",
+      "name": "Tuerca de seguridad M4 (4 de 4)",
+      "body": "column",
+      "material": "metal",
+      "group": "base",
+      "function": "base_salida",
+      "description": "Sujeta el tornillo del eje J1 sin aflojarse.",
+      "explode": [
+        0,
+        0,
+        -230
+      ]
+    },
+    {
+      "id": "base_micro_switch_1",
+      "file": "base_micro_switch_1.stl",
+      "name": "Fin de carrera de J1 (lado A)",
+      "body": "base",
+      "material": "electronics",
+      "group": "base",
+      "function": "base_sensores",
+      "description": "Al tocarlo, el controlador sabe que J1 llegó a un extremo. Se usa para el homing y como límite de seguridad.",
+      "explode": [
+        0,
+        40,
+        60
+      ]
+    },
+    {
+      "id": "base_micro_switch_2",
+      "file": "base_micro_switch_2.stl",
+      "name": "Fin de carrera de J1 (lado B)",
+      "body": "base",
+      "material": "electronics",
+      "group": "base",
+      "function": "base_sensores",
+      "description": "Protege el extremo contrario del recorrido de J1.",
+      "explode": [
+        0,
+        -40,
+        60
+      ]
+    },
+    {
+      "id": "column_smooth_rod_clamp_1",
+      "file": "column_smooth_rod_clamp_1.stl",
+      "name": "Abrazadera inferior (1 de 8)",
+      "body": "column",
+      "material": "printed",
+      "group": "z",
+      "function": "z_guias",
+      "description": "Sujeta el extremo de una varilla para que no gire ni se deslice.",
+      "explode": [
+        70,
+        -70,
+        -60
+      ]
+    },
+    {
+      "id": "column_smooth_rod_clamp_2",
+      "file": "column_smooth_rod_clamp_2.stl",
+      "name": "Abrazadera inferior (2 de 8)",
+      "body": "column",
+      "material": "printed",
+      "group": "z",
+      "function": "z_guias",
+      "description": "Sujeta el extremo de una varilla para que no gire ni se deslice.",
+      "explode": [
+        -70,
+        -70,
+        -60
+      ]
+    },
+    {
+      "id": "column_smooth_rod_clamp_3",
+      "file": "column_smooth_rod_clamp_3.stl",
+      "name": "Abrazadera inferior (3 de 8)",
+      "body": "column",
+      "material": "printed",
+      "group": "z",
+      "function": "z_guias",
+      "description": "Sujeta el extremo de una varilla para que no gire ni se deslice.",
+      "explode": [
+        -70,
+        70,
+        -60
+      ]
+    },
+    {
+      "id": "column_smooth_rod_clamp_4",
+      "file": "column_smooth_rod_clamp_4.stl",
+      "name": "Abrazadera inferior (4 de 8)",
+      "body": "column",
+      "material": "printed",
+      "group": "z",
+      "function": "z_guias",
+      "description": "Sujeta el extremo de una varilla para que no gire ni se deslice.",
+      "explode": [
+        70,
+        70,
+        -60
+      ]
+    },
+    {
+      "id": "column_smooth_rod_clamp_5",
+      "file": "column_smooth_rod_clamp_5.stl",
+      "name": "Abrazadera superior (5 de 8)",
+      "body": "column",
+      "material": "printed",
+      "group": "z",
+      "function": "z_guias",
+      "description": "Sujeta el extremo de una varilla para que no gire ni se deslice.",
+      "explode": [
+        -70,
+        -70,
+        60
+      ]
+    },
+    {
+      "id": "column_smooth_rod_clamp_6",
+      "file": "column_smooth_rod_clamp_6.stl",
+      "name": "Abrazadera superior (6 de 8)",
+      "body": "column",
+      "material": "printed",
+      "group": "z",
+      "function": "z_guias",
+      "description": "Sujeta el extremo de una varilla para que no gire ni se deslice.",
+      "explode": [
+        70,
+        -70,
+        60
+      ]
+    },
+    {
+      "id": "column_smooth_rod_clamp_7",
+      "file": "column_smooth_rod_clamp_7.stl",
+      "name": "Abrazadera superior (7 de 8)",
+      "body": "column",
+      "material": "printed",
+      "group": "z",
+      "function": "z_guias",
+      "description": "Sujeta el extremo de una varilla para que no gire ni se deslice.",
+      "explode": [
+        70,
+        70,
+        60
+      ]
+    },
+    {
+      "id": "column_smooth_rod_clamp_8",
+      "file": "column_smooth_rod_clamp_8.stl",
+      "name": "Abrazadera superior (8 de 8)",
+      "body": "column",
+      "material": "printed",
+      "group": "z",
+      "function": "z_guias",
+      "description": "Sujeta el extremo de una varilla para que no gire ni se deslice.",
+      "explode": [
+        -70,
+        70,
+        60
+      ]
+    },
+    {
+      "id": "column_smooth_rod_d10mm_l400mm_1",
+      "file": "column_smooth_rod_d10mm_l400mm_1.stl",
+      "name": "Varilla lisa Ø10 × 400 (1 de 4)",
+      "body": "column",
+      "material": "metal",
+      "group": "z",
+      "function": "z_guias",
+      "description": "Riel del carro. Cuatro varillas dan rigidez para que el brazo no cabecee al extenderse.",
+      "explode": [
+        70,
+        70,
+        0
+      ]
+    },
+    {
+      "id": "column_smooth_rod_d10mm_l400mm_2",
+      "file": "column_smooth_rod_d10mm_l400mm_2.stl",
+      "name": "Varilla lisa Ø10 × 400 (2 de 4)",
+      "body": "column",
+      "material": "metal",
+      "group": "z",
+      "function": "z_guias",
+      "description": "Riel del carro. Cuatro varillas dan rigidez para que el brazo no cabecee al extenderse.",
+      "explode": [
+        70,
+        -70,
+        0
+      ]
+    },
+    {
+      "id": "column_smooth_rod_d10mm_l400mm_3",
+      "file": "column_smooth_rod_d10mm_l400mm_3.stl",
+      "name": "Varilla lisa Ø10 × 400 (3 de 4)",
+      "body": "column",
+      "material": "metal",
+      "group": "z",
+      "function": "z_guias",
+      "description": "Riel del carro. Cuatro varillas dan rigidez para que el brazo no cabecee al extenderse.",
+      "explode": [
+        -70,
+        -70,
+        0
+      ]
+    },
+    {
+      "id": "column_smooth_rod_d10mm_l400mm_4",
+      "file": "column_smooth_rod_d10mm_l400mm_4.stl",
+      "name": "Varilla lisa Ø10 × 400 (4 de 4)",
+      "body": "column",
+      "material": "metal",
+      "group": "z",
+      "function": "z_guias",
+      "description": "Riel del carro. Cuatro varillas dan rigidez para que el brazo no cabecee al extenderse.",
+      "explode": [
+        -70,
+        70,
+        0
+      ]
+    },
+    {
+      "id": "column_ball_bearing_608_8x22x7mm_1",
+      "file": "column_ball_bearing_608_8x22x7mm_1.stl",
+      "name": "Rodamiento 608 del tornillo",
+      "body": "column",
+      "material": "metal",
+      "group": "z",
+      "function": "z_husillo",
+      "description": "Apoya el extremo inferior del tornillo.",
+      "explode": [
+        150,
+        0,
+        -70
+      ]
+    },
+    {
+      "id": "column_lead_screw_d8mm_l380mm_1",
+      "file": "column_lead_screw_d8mm_l380mm_1.stl",
+      "name": "Tornillo de avance Ø8 × 380",
+      "body": "column",
+      "material": "metal",
+      "group": "z",
+      "function": "z_husillo",
+      "description": "Su rosca convierte vueltas en milímetros de altura. El carro se apoya en él mediante la tuerca.",
+      "explode": [
+        150,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "column_stepper_nema_17_20mm_shaft_1",
+      "file": "column_stepper_nema_17_20mm_shaft_1.stl",
+      "name": "Motor de Z (NEMA 17)",
+      "body": "column",
+      "material": "motor",
+      "group": "z",
+      "function": "z_husillo",
+      "description": "Gira el tornillo desde arriba para subir o bajar el carro.",
+      "explode": [
+        0,
+        0,
+        340
+      ]
+    },
+    {
+      "id": "arm1_lead_screw_nut_8mm_1",
+      "file": "arm1_lead_screw_nut_8mm_1.stl",
+      "name": "Tuerca del tornillo (8 mm)",
+      "body": "arm1",
+      "material": "metal",
+      "group": "z",
+      "function": "z_carro",
+      "description": "No puede girar porque va fija al carro: cuando el tornillo gira, la tuerca avanza y arrastra el carro.",
+      "explode": [
+        0,
+        0,
+        75
+      ]
+    },
+    {
+      "id": "arm1_linear_bearing_10x19x29mm_1",
+      "file": "arm1_linear_bearing_10x19x29mm_1.stl",
+      "name": "Rodamiento lineal LM10 (1 de 4)",
+      "body": "arm1",
+      "material": "metal",
+      "group": "z",
+      "function": "z_carro",
+      "description": "Casquillo con bolas que recircula sobre una varilla: el carro se desliza con poca fricción.",
+      "explode": [
+        -35,
+        35,
+        0
+      ]
+    },
+    {
+      "id": "arm1_linear_bearing_10x19x29mm_2",
+      "file": "arm1_linear_bearing_10x19x29mm_2.stl",
+      "name": "Rodamiento lineal LM10 (2 de 4)",
+      "body": "arm1",
+      "material": "metal",
+      "group": "z",
+      "function": "z_carro",
+      "description": "Casquillo con bolas que recircula sobre una varilla: el carro se desliza con poca fricción.",
+      "explode": [
+        35,
+        35,
+        0
+      ]
+    },
+    {
+      "id": "arm1_linear_bearing_10x19x29mm_3",
+      "file": "arm1_linear_bearing_10x19x29mm_3.stl",
+      "name": "Rodamiento lineal LM10 (3 de 4)",
+      "body": "arm1",
+      "material": "metal",
+      "group": "z",
+      "function": "z_carro",
+      "description": "Casquillo con bolas que recircula sobre una varilla: el carro se desliza con poca fricción.",
+      "explode": [
+        -35,
+        -35,
+        0
+      ]
+    },
+    {
+      "id": "arm1_linear_bearing_10x19x29mm_4",
+      "file": "arm1_linear_bearing_10x19x29mm_4.stl",
+      "name": "Rodamiento lineal LM10 (4 de 4)",
+      "body": "arm1",
+      "material": "metal",
+      "group": "z",
+      "function": "z_carro",
+      "description": "Casquillo con bolas que recircula sobre una varilla: el carro se desliza con poca fricción.",
+      "explode": [
+        35,
+        -35,
+        0
+      ]
+    },
+    {
+      "id": "arm1_z_axis_mount_platform_1",
+      "file": "arm1_z_axis_mount_platform_1.stl",
+      "name": "Plataforma del carro",
+      "body": "arm1",
+      "material": "printed",
+      "group": "z",
+      "function": "z_carro",
+      "description": "Pieza que se mueve en Z. Aloja los rodamientos lineales y la tuerca, y sostiene el eslabón 1 y el motor de J2.",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "column_base_cover_1",
+      "file": "column_base_cover_1.stl",
+      "name": "Tapa inferior",
+      "body": "column",
+      "material": "printed",
+      "group": "z",
+      "function": "z_estructura",
+      "description": "Cubre la parte baja de la columna.",
+      "explode": [
+        0,
+        0,
+        -185
+      ]
+    },
+    {
+      "id": "column_top_cover_1",
+      "file": "column_top_cover_1.stl",
+      "name": "Tapa superior",
+      "body": "column",
+      "material": "printed",
+      "group": "z",
+      "function": "z_estructura",
+      "description": "Cubre la parte alta de la columna.",
+      "explode": [
+        0,
+        0,
+        155
+      ]
+    },
+    {
+      "id": "column_z_axis_top_plate_1",
+      "file": "column_z_axis_top_plate_1.stl",
+      "name": "Placa superior de Z",
+      "body": "column",
+      "material": "printed",
+      "group": "z",
+      "function": "z_estructura",
+      "description": "Cierra el marco de las guías y sostiene el motor de Z.",
+      "explode": [
+        0,
+        0,
+        245
+      ]
+    },
+    {
+      "id": "column_micro_switch_1",
+      "file": "column_micro_switch_1.stl",
+      "name": "Fin de carrera de Z",
+      "body": "column",
+      "material": "electronics",
+      "group": "z",
+      "function": "z_sensor",
+      "description": "El carro lo toca al llegar arriba: esa es la altura de referencia (home).",
+      "explode": [
+        -110,
+        0,
+        30
+      ]
+    },
+    {
+      "id": "arm1_arm_1_1",
+      "file": "arm1_arm_1_1.stl",
+      "name": "Brazo 1 (impreso en PLA)",
+      "body": "arm1",
+      "material": "printed",
+      "group": "link1",
+      "function": "l1_estructura",
+      "description": "Une el carro con el eje J2. La distancia J1–J2 es 228 mm: es el valor L1 de la cinemática.",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "arm1_arm_1_cover_1",
+      "file": "arm1_arm_1_cover_1.stl",
+      "name": "Tapa del brazo 1",
+      "body": "arm1",
+      "material": "printed",
+      "group": "link1",
+      "function": "l1_estructura",
+      "description": "Protege las bandas y mantiene los dedos fuera de las poleas.",
+      "explode": [
+        0,
+        0,
+        230
+      ]
+    },
+    {
+      "id": "arm1_ball_bearing_608_8x22x7mm_1",
+      "file": "arm1_ball_bearing_608_8x22x7mm_1.stl",
+      "name": "Rodamiento 608 (superior)",
+      "body": "arm1",
+      "material": "metal",
+      "group": "link1",
+      "function": "l1_reduccion",
+      "description": "Apoyo superior del eje intermedio.",
+      "explode": [
+        0,
+        0,
+        75
+      ]
+    },
+    {
+      "id": "arm1_ball_bearing_608_8x22x7mm_2",
+      "file": "arm1_ball_bearing_608_8x22x7mm_2.stl",
+      "name": "Rodamiento 608 (inferior)",
+      "body": "arm1",
+      "material": "metal",
+      "group": "link1",
+      "function": "l1_reduccion",
+      "description": "Apoyo inferior del eje intermedio.",
+      "explode": [
+        0,
+        0,
+        -50
+      ]
+    },
+    {
+      "id": "arm1_gt2_belt_300mm_1",
+      "file": "arm1_gt2_belt_300mm_1.stl",
+      "name": "Banda GT2 de 300 mm (2.ª etapa)",
+      "body": "arm1",
+      "material": "belt",
+      "group": "link1",
+      "function": "l1_reduccion",
+      "description": "Mueve la polea de 92 dientes del eslabón 2.",
+      "explode": [
+        0,
+        0,
+        60
+      ]
+    },
+    {
+      "id": "arm1_gt2_belt_400mm_1",
+      "file": "arm1_gt2_belt_400mm_1.stl",
+      "name": "Banda GT2 de 400 mm (1.ª etapa)",
+      "body": "arm1",
+      "material": "belt",
+      "group": "link1",
+      "function": "l1_reduccion",
+      "description": "Lleva el movimiento del motor a la polea doble.",
+      "explode": [
+        0,
+        0,
+        95
+      ]
+    },
+    {
+      "id": "arm1_gt2_pulley_23_80_teeth_1",
+      "file": "arm1_gt2_pulley_23_80_teeth_1.stl",
+      "name": "Polea doble 80 / 23 dientes",
+      "body": "arm1",
+      "material": "printed",
+      "group": "link1",
+      "function": "l1_reduccion",
+      "description": "Recibe en 80 dientes y entrega con 23: primera reducción de 4:1.",
+      "explode": [
+        0,
+        0,
+        140
+      ]
+    },
+    {
+      "id": "arm1_gt2_pulley_parametric_1",
+      "file": "arm1_gt2_pulley_parametric_1.stl",
+      "name": "Polea del motor (20 dientes)",
+      "body": "arm1",
+      "material": "metal",
+      "group": "link1",
+      "function": "l1_reduccion",
+      "description": "Va en el eje del motor de J2 y empuja la primera banda.",
+      "explode": [
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "id": "arm1_m8_45mm_bolts_1",
+      "file": "arm1_m8_45mm_bolts_1.stl",
+      "name": "Tornillo M8 × 45 (eje intermedio)",
+      "body": "arm1",
+      "material": "metal",
+      "group": "link1",
+      "function": "l1_reduccion",
+      "description": "Eje de la polea doble.",
+      "explode": [
+        0,
+        0,
+        200
+      ]
+    },
+    {
+      "id": "arm1_m8_lock_nut_1",
+      "file": "arm1_m8_lock_nut_1.stl",
+      "name": "Tuerca de seguridad M8",
+      "body": "arm1",
+      "material": "metal",
+      "group": "link1",
+      "function": "l1_reduccion",
+      "description": "Fija el eje intermedio sin aflojarse.",
+      "explode": [
+        0,
+        0,
+        -90
+      ]
+    },
+    {
+      "id": "arm1_m8_washer_1",
+      "file": "arm1_m8_washer_1.stl",
+      "name": "Arandela M8",
+      "body": "arm1",
+      "material": "metal",
+      "group": "link1",
+      "function": "l1_reduccion",
+      "description": "Separa la polea doble del rodamiento.",
+      "explode": [
+        0,
+        0,
+        110
+      ]
+    },
+    {
+      "id": "arm1_stepper_nema_17_20mm_shaft_1",
+      "file": "arm1_stepper_nema_17_20mm_shaft_1.stl",
+      "name": "Motor de J2 (NEMA 17)",
+      "body": "arm1",
+      "material": "motor",
+      "group": "link1",
+      "function": "l1_reduccion",
+      "description": "Va sobre el carro, cerca del eje J1. Ponerlo lejos de la punta reduce la masa que J1 tiene que acelerar.",
+      "explode": [
+        0,
+        0,
+        180
+      ]
+    },
+    {
+      "id": "arm1_ball_bearing_30x42x7mm_1",
+      "file": "arm1_ball_bearing_30x42x7mm_1.stl",
+      "name": "Rodamiento radial 30 × 42",
+      "body": "arm1",
+      "material": "metal",
+      "group": "link1",
+      "function": "l1_articulacion",
+      "description": "Centra el eje J2 y resiste las fuerzas laterales.",
+      "explode": [
+        0,
+        0,
+        60
+      ]
+    },
+    {
+      "id": "arm1_thrust_bearing_35x52x12mm_1",
+      "file": "arm1_thrust_bearing_35x52x12mm_1.stl",
+      "name": "Rodamiento axial 35 × 52 (inferior)",
+      "body": "arm1",
+      "material": "metal",
+      "group": "link1",
+      "function": "l1_articulacion",
+      "description": "Evita que el eslabón 2 se levante o cabecee.",
+      "explode": [
+        0,
+        0,
+        -50
+      ]
+    },
+    {
+      "id": "arm1_thrust_bearing_35x52x12mm_2",
+      "file": "arm1_thrust_bearing_35x52x12mm_2.stl",
+      "name": "Rodamiento axial 35 × 52 (superior)",
+      "body": "arm1",
+      "material": "metal",
+      "group": "link1",
+      "function": "l1_articulacion",
+      "description": "Sobre él descansa la polea de J2, que sostiene colgado al eslabón 2.",
+      "explode": [
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "id": "arm1_micro_switch_1",
+      "file": "arm1_micro_switch_1.stl",
+      "name": "Fin de carrera de J2",
+      "body": "arm1",
+      "material": "electronics",
+      "group": "link1",
+      "function": "l1_sensor",
+      "description": "Marca el punto de referencia del codo.",
+      "explode": [
+        0,
+        -60,
+        -70
+      ]
+    },
+    {
+      "id": "arm2_arm_2_2",
+      "file": "arm2_arm_2_2.stl",
+      "name": "Brazo 2 (impreso en PLA)",
+      "body": "arm2",
+      "material": "printed",
+      "group": "link2",
+      "function": "l2_estructura",
+      "description": "Va de J2 a la herramienta. La distancia al punto de trabajo es 136.5 mm: el valor L2 de la cinemática.",
+      "explode": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "arm2_arm_2_cover_1",
+      "file": "arm2_arm_2_cover_1.stl",
+      "name": "Tapa del brazo 2",
+      "body": "arm2",
+      "material": "printed",
+      "group": "link2",
+      "function": "l2_estructura",
+      "description": "Cierra el brazo por abajo.",
+      "explode": [
+        0,
+        0,
+        -60
+      ]
+    },
+    {
+      "id": "arm2_gt2_pulley_92_teeth_j2_1",
+      "file": "arm2_gt2_pulley_92_teeth_j2_1.stl",
+      "name": "Polea de J2 (92 dientes)",
+      "body": "arm2",
+      "material": "printed",
+      "group": "link2",
+      "function": "l2_union",
+      "description": "Polea de salida: gira exactamente lo mismo que el eslabón 2.",
+      "explode": [
+        0,
+        0,
+        160
+      ]
+    },
+    {
+      "id": "arm2_j2_coupler_1",
+      "file": "arm2_j2_coupler_1.stl",
+      "name": "Acoplamiento de J2",
+      "body": "arm2",
+      "material": "printed",
+      "group": "link2",
+      "function": "l2_union",
+      "description": "Va fijo sobre el brazo 2: recibe el giro de la polea y se lo pasa al brazo.",
+      "explode": [
+        0,
+        0,
+        100
+      ]
+    },
+    {
+      "id": "arm2_m4_50mm_bolts_1",
+      "file": "arm2_m4_50mm_bolts_1.stl",
+      "name": "Tornillo M4 × 50 (1 de 4)",
+      "body": "arm2",
+      "material": "metal",
+      "group": "link2",
+      "function": "l2_union",
+      "description": "Une el acoplamiento con la polea a través de los rodamientos de J2.",
+      "explode": [
+        0,
+        0,
+        25
+      ]
+    },
+    {
+      "id": "arm2_m4_50mm_bolts_2",
+      "file": "arm2_m4_50mm_bolts_2.stl",
+      "name": "Tornillo M4 × 50 (2 de 4)",
+      "body": "arm2",
+      "material": "metal",
+      "group": "link2",
+      "function": "l2_union",
+      "description": "Une el acoplamiento con la polea a través de los rodamientos de J2.",
+      "explode": [
+        0,
+        0,
+        25
+      ]
+    },
+    {
+      "id": "arm2_m4_50mm_bolts_3",
+      "file": "arm2_m4_50mm_bolts_3.stl",
+      "name": "Tornillo M4 × 50 (3 de 4)",
+      "body": "arm2",
+      "material": "metal",
+      "group": "link2",
+      "function": "l2_union",
+      "description": "Une el acoplamiento con la polea a través de los rodamientos de J2.",
+      "explode": [
+        0,
+        0,
+        25
+      ]
+    },
+    {
+      "id": "arm2_m4_50mm_bolts_4",
+      "file": "arm2_m4_50mm_bolts_4.stl",
+      "name": "Tornillo M4 × 50 (4 de 4)",
+      "body": "arm2",
+      "material": "metal",
+      "group": "link2",
+      "function": "l2_union",
+      "description": "Une el acoplamiento con la polea a través de los rodamientos de J2.",
+      "explode": [
+        0,
+        0,
+        25
+      ]
+    },
+    {
+      "id": "arm2_m4_lock_nut_1",
+      "file": "arm2_m4_lock_nut_1.stl",
+      "name": "Tuerca de seguridad M4 (1 de 4)",
+      "body": "arm2",
+      "material": "metal",
+      "group": "link2",
+      "function": "l2_union",
+      "description": "Sujeta el tornillo del eje J2 sin aflojarse.",
+      "explode": [
+        0,
+        0,
+        230
+      ]
+    },
+    {
+      "id": "arm2_m4_lock_nut_2",
+      "file": "arm2_m4_lock_nut_2.stl",
+      "name": "Tuerca de seguridad M4 (2 de 4)",
+      "body": "arm2",
+      "material": "metal",
+      "group": "link2",
+      "function": "l2_union",
+      "description": "Sujeta el tornillo del eje J2 sin aflojarse.",
+      "explode": [
+        0,
+        0,
+        230
+      ]
+    },
+    {
+      "id": "arm2_m4_lock_nut_3",
+      "file": "arm2_m4_lock_nut_3.stl",
+      "name": "Tuerca de seguridad M4 (3 de 4)",
+      "body": "arm2",
+      "material": "metal",
+      "group": "link2",
+      "function": "l2_union",
+      "description": "Sujeta el tornillo del eje J2 sin aflojarse.",
+      "explode": [
+        0,
+        0,
+        230
+      ]
+    },
+    {
+      "id": "arm2_m4_lock_nut_4",
+      "file": "arm2_m4_lock_nut_4.stl",
+      "name": "Tuerca de seguridad M4 (4 de 4)",
+      "body": "arm2",
+      "material": "metal",
+      "group": "link2",
+      "function": "l2_union",
+      "description": "Sujeta el tornillo del eje J2 sin aflojarse.",
+      "explode": [
+        0,
+        0,
+        230
+      ]
+    }
+  ]
+}
