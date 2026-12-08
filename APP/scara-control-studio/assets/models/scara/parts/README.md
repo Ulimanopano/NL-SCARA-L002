@@ -20,9 +20,11 @@ The app builds and runs normally:
 
 ### Project team
 
-Unzip `piezas_app.zip` (from the team's shared CAD folder, `SolidWorks/exportaciones-app/`) into
-this folder, so the `.stl` files sit next to `parts.json`. Then re-run CMake: the meshes are
-embedded in the app at build time.
+The meshes are in `piezas_app.zip`, which is **not in this repository** (it contains the same
+STL files). It is shared privately within the team: ask a team member for it.
+
+Unzip it into this folder, so the `.stl` files sit next to `parts.json`. Then re-run CMake: the
+meshes are embedded in the app at build time.
 
 ```bash
 cd APP/scara-control-studio
