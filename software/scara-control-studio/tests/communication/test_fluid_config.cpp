@@ -1,5 +1,5 @@
 // config/fluidnc/config.yaml (copia) y su lector.
-// La copia debe ser igual a FluidNC/config.yaml (solo lectura), ignorando los
+// La copia debe ser igual a firmware/config.yaml (solo lectura), ignorando los
 // finales de línea; si la carpeta del firmware no está, esa comparación se omite.
 #include <QtTest>
 #include <QFile>
@@ -20,7 +20,7 @@ class FluidConfigTest : public QObject {
     Q_OBJECT
 
 private slots:
-    // Cada copia de config/fluidnc/ contra su original en FluidNC/. Si el
+    // Cada copia de config/fluidnc/ contra su original en firmware/. Si el
     // original no está (sin firmware, u otra rama), ese par se omite.
     void copyMatchesFirmwareConfig_data() {
         QTest::addColumn<QString>("name");
@@ -39,7 +39,7 @@ private slots:
         const QByteArray firmware = normalizedBytes(original);
         QVERIFY(!firmware.isEmpty());
         QVERIFY2(normalizedBytes(copy) == firmware,
-                 qPrintable("config/fluidnc/" + name + " no coincide con FluidNC/" + name +
+                 qPrintable("config/fluidnc/" + name + " no coincide con firmware/" + name +
                             ": vuelve a copiarlo"));
     }
 

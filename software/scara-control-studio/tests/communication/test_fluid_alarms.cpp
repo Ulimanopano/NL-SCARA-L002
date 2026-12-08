@@ -1,4 +1,4 @@
-// La tabla de alarmas de la app contra FluidNC/src/Alarm.h (solo lectura).
+// La tabla de alarmas de la app contra firmware/FluidNC/src/Alarm.h (solo lectura).
 // Si la carpeta del firmware no está junto a la app, la comparación se omite.
 #include <QtTest>
 #include <QFile>

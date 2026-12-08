@@ -92,7 +92,7 @@ tests that need them are skipped. See
 [`assets/models/scara/parts/README.md`](scara-control-studio/assets/models/scara/parts/README.md)
 for how to get them.
 
-If the firmware folder (`../FluidNC`, next to `APP`) exists, some tests compare the alarms and the
+If the firmware folder (`../firmware`, next to `software`) exists, some tests compare the alarms and the
 copies in `config/fluidnc/` against the firmware; without it those comparisons are skipped.
 
 ### Screenshots from the command line

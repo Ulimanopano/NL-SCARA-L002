@@ -552,13 +552,13 @@ add_custom_command(TARGET MainWindowTests POST_BUILD
 add_test(NAME MainWindowTests COMMAND MainWindowTests)
 set_tests_properties(MainWindowTests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
-# Tabla de alarmas (ALARM:n) contra FluidNC/src/Alarm.h, si el firmware está al lado
+# Tabla de alarmas (ALARM:n) contra firmware/FluidNC/src/Alarm.h, si el firmware está al lado
 add_executable(FluidAlarmsTests tests/communication/test_fluid_alarms.cpp
                                 src/communication/fluid/fluid_alarms.h)
 target_include_directories(FluidAlarmsTests PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(FluidAlarmsTests PRIVATE Qt6::Core Qt6::Test)
 target_compile_definitions(FluidAlarmsTests PRIVATE
-    FLUIDNC_SRC_DIR="${CMAKE_SOURCE_DIR}/../../FluidNC/FluidNC/src"
+    FLUIDNC_SRC_DIR="${CMAKE_SOURCE_DIR}/../../firmware/FluidNC/src"
 )
 if(MSVC)
     target_compile_options(FluidAlarmsTests PRIVATE /utf-8)
@@ -572,7 +572,7 @@ add_executable(FluidConfigTests tests/communication/test_fluid_config.cpp
 target_include_directories(FluidConfigTests PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(FluidConfigTests PRIVATE Qt6::Core Qt6::Test)
 target_compile_definitions(FluidConfigTests PRIVATE
-    FLUIDNC_DIR="${CMAKE_SOURCE_DIR}/../../FluidNC"
+    FLUIDNC_DIR="${CMAKE_SOURCE_DIR}/../../firmware"
     APP_FLUID_CONFIG_DIR="${CMAKE_SOURCE_DIR}/config/fluidnc"
     APP_FLUID_CONFIG_PATH="${CMAKE_SOURCE_DIR}/config/fluidnc/config.yaml"
 )

@@ -17,7 +17,7 @@
 /**
  * @brief FluidNC simulado como ITransport (sección "Solo virtual").
  *
- * Responde como el firmware de la placa (FluidNC/, solo lectura): estados,
+ * Responde como el firmware de la placa (firmware/, solo lectura): estados,
  * reportes "<...>", "ok"/"error:N", alarmas y mensajes [MSG:...]. No abre
  * puertos ni sockets: todo ocurre en memoria.
  *

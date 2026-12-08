@@ -1,7 +1,7 @@
 #pragma once
 #include <QString>
 
-// Alarmas de FluidNC (ALARM:n), con los números de FluidNC/src/Alarm.h
+// Alarmas de FluidNC (ALARM:n), con los números de firmware/FluidNC/src/Alarm.h
 // (enum ExecAlarm). Si el firmware agrega alarmas, actualizar esta tabla:
 // la prueba AlarmTableTests la compara con Alarm.h cuando está disponible.
 namespace FluidAlarms {

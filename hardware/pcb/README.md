@@ -10,7 +10,7 @@
 ![Size](https://img.shields.io/badge/size-133%20%C3%97%20138%20mm-555)
 ![Revision](https://img.shields.io/badge/revision-previous-lightgrey)
 
-<img src="imagenes/pcb_3d_perspectiva.png" alt="3D view of the board in perspective" width="760">
+<img src="images/pcb_3d_perspectiva.png" alt="3D view of the board in perspective" width="760">
 
 </div>
 
@@ -24,8 +24,8 @@
 ## What it does
 
 This board ties the ESP32 to the whole arm: it drives the stepper motors, reads the limit switches
-and the E-stop, measures currents and switches the laser. It runs the [FluidNC](../FluidNC/)
-firmware, and [SCARA Control Studio](../APP/) connects to it over USB or WiFi.
+and the E-stop, measures currents and switches the laser. It runs the [FluidNC](../../firmware/)
+firmware, and [SCARA Control Studio](../../software/) connects to it over USB or WiFi.
 
 It is designed to be **made at home or in a small workshop**: every part is through-hole, the copper
 is on one side only (the bottom) with wide 1.55 mm tracks, and the crossings that don't fit are
@@ -49,7 +49,7 @@ flowchart LR
 
 | Top (components) | Bottom (copper tracks) |
 |:---:|:---:|
-| <img src="imagenes/pcb_3d_arriba.png" alt="Component side" width="420"> | <img src="imagenes/pcb_3d_abajo.png" alt="Copper side" width="420"> |
+| <img src="images/pcb_3d_arriba.png" alt="Component side" width="420"> | <img src="images/pcb_3d_abajo.png" alt="Copper side" width="420"> |
 
 <sub>Rendered with the KiCad 10 3D viewer. The ESP32 shows only as an outline because its 3D model is not included.</sub>
 
@@ -79,11 +79,11 @@ The schematic is split into sheets. Click to open each one:
 
 | Sheet | KiCad file | Contents |
 |---|---|---|
-| [Main](imagenes/esquematico/0_principal.svg) | `SCARA_LASER_1cara.kicad_sch` | ESP32, power and general connections |
-| [Drivers and motors](imagenes/esquematico/1_drivers_y_motores.svg) | `Motores_A4988.kicad_sch` | 4 × A4988 and motor outputs |
-| [Limit switches and E-stop](imagenes/esquematico/2_finales_de_carrera_y_paro.svg) | `Entradas_y_paro.kicad_sch` | Inputs L1–L4 and E-stop (PE) |
-| [Current sensors](imagenes/esquematico/3_sensores_de_corriente.svg) | `Sensores_INA219.kicad_sch` | 5 × INA219 on two I²C buses |
-| [Wire jumpers](imagenes/esquematico/4_puentes_de_alambre.svg) | `Puentes_de_alambre.kicad_sch` | The 14 jumpers on the top side |
+| [Main](images/esquematico/0_principal.svg) | `SCARA_LASER_1cara.kicad_sch` | ESP32, power and general connections |
+| [Drivers and motors](images/esquematico/1_drivers_y_motores.svg) | `Motores_A4988.kicad_sch` | 4 × A4988 and motor outputs |
+| [Limit switches and E-stop](images/esquematico/2_finales_de_carrera_y_paro.svg) | `Entradas_y_paro.kicad_sch` | Inputs L1–L4 and E-stop (PE) |
+| [Current sensors](images/esquematico/3_sensores_de_corriente.svg) | `Sensores_INA219.kicad_sch` | 5 × INA219 on two I²C buses |
+| [Wire jumpers](images/esquematico/4_puentes_de_alambre.svg) | `Puentes_de_alambre.kicad_sch` | The 14 jumpers on the top side |
 
 The schematic labels are in Spanish.
 
@@ -101,7 +101,7 @@ The schematic labels are in Spanish.
 ## 📁 Files
 
 ```
-PCB-Kicad/
+hardware/pcb/
   SCARA_LASER_1cara/
     SCARA_LASER_1cara.kicad_pro   Project (open with KiCad 10)
     SCARA_LASER_1cara.kicad_sch   Main schematic
@@ -111,7 +111,7 @@ PCB-Kicad/
     ProtoFlow.pretty/             Custom footprint library
     Models/                       3D models of the parts
     Verificacion/                 KiCad DRC and ERC reports
-  imagenes/                       3D renders and schematic SVGs
+  images/                         3D renders and schematic SVGs
 ```
 
 The symbol, footprint and 3D model libraries are inside the project, so it opens without installing
@@ -140,11 +140,11 @@ A fresh DRC/ERC run with KiCad 10.0.7 on this revision found:
 To regenerate the images from the command line:
 
 ```bash
-cd PCB-Kicad/SCARA_LASER_1cara
-kicad-cli pcb render --side top --quality high -w 1800 -h 1100 -o ../imagenes/pcb_3d_arriba.png SCARA_LASER_1cara.kicad_pcb
-kicad-cli pcb render --side bottom --quality high -w 1800 -h 1100 -o ../imagenes/pcb_3d_abajo.png SCARA_LASER_1cara.kicad_pcb
-kicad-cli pcb render --side top --quality high -w 1800 -h 1100 --rotate "-45,0,30" -o ../imagenes/pcb_3d_perspectiva.png SCARA_LASER_1cara.kicad_pcb
-kicad-cli sch export svg -o ../imagenes/esquematico SCARA_LASER_1cara.kicad_sch
+cd hardware/pcb/SCARA_LASER_1cara
+kicad-cli pcb render --side top --quality high -w 1800 -h 1100 -o ../images/pcb_3d_arriba.png SCARA_LASER_1cara.kicad_pcb
+kicad-cli pcb render --side bottom --quality high -w 1800 -h 1100 -o ../images/pcb_3d_abajo.png SCARA_LASER_1cara.kicad_pcb
+kicad-cli pcb render --side top --quality high -w 1800 -h 1100 --rotate "-45,0,30" -o ../images/pcb_3d_perspectiva.png SCARA_LASER_1cara.kicad_pcb
+kicad-cli sch export svg -o ../images/esquematico SCARA_LASER_1cara.kicad_sch
 ```
 
 ## ⚠️ Safety

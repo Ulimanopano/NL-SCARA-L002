@@ -1,5 +1,5 @@
 // FluidNC simulado: $X, $J, G0, G1, M3, M4, M5, M6 T100, !, ~ y Ctrl-X.
-// Cada caso cita el firmware (FluidNC/, solo lectura).
+// Cada caso cita el firmware (firmware/, solo lectura).
 #include "virtual_fluidnc_fixture.h"
 
 namespace {

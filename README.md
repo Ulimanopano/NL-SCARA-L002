@@ -26,9 +26,9 @@ This repository brings together everything needed to drive a SCARA arm with a la
 
 | Folder | What it is |
 |---|---|
-| [`APP/`](APP/) | **SCARA Control Studio**, a desktop app (C++17 / Qt 6) to jog the arm, simulate it in 3D and turn images into laser G-code. |
-| [`FluidNC/`](FluidNC/) | **FluidNC** firmware for the ESP32, with the robot's configuration files and a desktop build that talks to a simulator over WebSocket. |
-| [`PCB-Kicad/`](PCB-Kicad/) | **Control board** in KiCad 10: ESP32, four A4988 drivers, five INA219 current sensors, limit switches and E-stop. |
+| [`software/`](software/) | **SCARA Control Studio**, a desktop app (C++17 / Qt 6) to jog the arm, simulate it in 3D and turn images into laser G-code. |
+| [`firmware/`](firmware/) | **FluidNC** firmware for the ESP32, with the robot's configuration files and a desktop build that talks to a simulator over WebSocket. |
+| [`hardware/pcb/`](hardware/pcb/) | **Control board** in KiCad 10: ESP32, four A4988 drivers, five INA219 current sensors, limit switches and E-stop. |
 | [`docs/`](docs/) | Images used by these READMEs. |
 
 ```mermaid
@@ -45,9 +45,9 @@ flowchart LR
 This is a work in progress. What works and what is still pending:
 
 - ✅ **App and simulator:** build and pass their automated tests.
-- 🧪 **New control board:** a newer revision of the board is **being tested on the real hardware right now** and will be committed once it passes. The board in [`PCB-Kicad/`](PCB-Kicad/) is the **previous revision**.
+- 🧪 **New control board:** a newer revision of the board is **being tested on the real hardware right now** and will be committed once it passes. The board in [`hardware/pcb/`](hardware/pcb/) is the **previous revision**.
 - ⏳ **Board + FluidNC:** still **pending**. We have to flash FluidNC on the new board and confirm that the board and the firmware configuration are compatible (pin mapping, drivers, limit switches, E-stop, INA219 sensors and laser output).
-- ⏳ **Full arm:** the app has not been run against the physical arm yet. Calibration (steps per degree, axis directions, E-stop polarity) is still to be done. See [`APP/README.md`](APP/README.md#whats-missing).
+- ⏳ **Full arm:** the app has not been run against the physical arm yet. Calibration (steps per degree, axis directions, E-stop polarity) is still to be done. See [`software/README.md`](software/README.md#whats-missing).
 
 ## 🖥️ The app
 
@@ -78,13 +78,13 @@ SCARA Control Studio connects to FluidNC over USB/Serial or WiFi. It can also ru
 Requirements: Windows, Visual Studio 2022, Qt 6.10 and CMake ≥ 3.16.
 
 ```bash
-cd APP/scara-control-studio
+cd software/scara-control-studio
 cmake -B build -S . -G "Visual Studio 17 2022"
 cmake --build build --config Release
 cd build && ctest -C Release --output-on-failure
 ```
 
-More details (code layout, tests, known limitations) in [`APP/README.md`](APP/README.md).
+More details (code layout, tests, known limitations) in [`software/README.md`](software/README.md).
 
 ## 🦾 The mechanical design
 
@@ -96,10 +96,10 @@ The original is a 3D-printed arm with NEMA 17 steppers, GT2 belt reductions on t
 
 | | Original (How To Mechatronics) | Our test setup |
 |---|---|---|
-| Controller | Arduino UNO + CNC shield + A4988 | ESP32 + FluidNC on our own [control board](PCB-Kicad/) |
+| Controller | Arduino UNO + CNC shield + A4988 | ESP32 + FluidNC on our own [control board](hardware/pcb/) |
 | Axes used | J1, J2, J3 (rotation) + Z | J1 (shoulder), J2 (elbow) + Z |
 | Tool | Servo gripper | Laser |
-| Software | Arduino code from the article | FluidNC + [SCARA Control Studio](APP/) |
+| Software | Arduino code from the article | FluidNC + [SCARA Control Studio](software/) |
 
 | G-code axis | Joint | Unit | Range | Home |
 |:---:|---|:---:|:---:|:---:|
@@ -109,7 +109,7 @@ The original is a 3D-printed arm with NEMA 17 steppers, GT2 belt reductions on t
 
 **Arm lengths:** L1 = 228 mm (shoulder → elbow) · L2 = 136.5 mm (elbow → laser). FluidNC moves each joint directly (one G-code axis per joint) and the app solves the inverse kinematics.
 
-All credit for the mechanical design goes to How To Mechatronics. **The arm's 3D model and STL files are not included in this repository**; get them from the original source. The app works without them (with a simplified 3D view); see [how to add them](APP/scara-control-studio/assets/models/scara/parts/README.md).
+All credit for the mechanical design goes to How To Mechatronics. **The arm's 3D model and STL files are not included in this repository**; get them from the original source. The app works without them (with a simplified 3D view); see [how to add them](software/scara-control-studio/assets/models/scara/parts/README.md).
 
 ## 🗺️ Roadmap
 
@@ -124,4 +124,4 @@ This project moves a motorized arm with a **real laser**. Wear laser safety glas
 ## 📄 License and credits
 
 - **Mechanical design used for testing:** [How To Mechatronics](https://howtomechatronics.com/projects/scara-robot-how-to-build-your-own-arduino-based-robot/) (Dejan).
-- **Firmware:** [`FluidNC/`](FluidNC/) is based on [bdring/FluidNC](https://github.com/bdring/FluidNC) and is licensed under **GPLv3** (see [`FluidNC/LICENSE`](FluidNC/LICENSE)).
+- **Firmware:** [`firmware/`](firmware/) is based on [bdring/FluidNC](https://github.com/bdring/FluidNC) and is licensed under **GPLv3** (see [`firmware/LICENSE`](firmware/LICENSE)).

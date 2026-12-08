@@ -9,10 +9,10 @@ _autosave-*
 fp-info-cache
 
 # FluidNC: salida de compilación de PlatformIO
-FluidNC/.pio/
-FluidNC/.platformio-home/
-FluidNC/CHAT_HISTORY_*.md
-FluidNC/CodeCoverage.cov
+firmware/.pio/
+firmware/.platformio-home/
+firmware/CHAT_HISTORY_*.md
+firmware/CodeCoverage.cov
 
 # Dependencias de Node
 node_modules/
@@ -36,5 +36,5 @@ desktop.ini
 .DS_Store
 
 # Modelos 3D del brazo de How To Mechatronics: no se distribuyen
-# (ver APP/scara-control-studio/assets/models/scara/parts/README.md)
-APP/scara-control-studio/assets/models/scara/parts/*.stl
+# (ver software/scara-control-studio/assets/models/scara/parts/README.md)
+software/scara-control-studio/assets/models/scara/parts/*.stl

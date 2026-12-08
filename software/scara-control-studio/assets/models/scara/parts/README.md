@@ -27,7 +27,7 @@ Unzip it into this folder, so the `.stl` files sit next to `parts.json`. Then re
 meshes are embedded in the app at build time.
 
 ```bash
-cd APP/scara-control-studio
+cd software/scara-control-studio
 # unzip piezas_app.zip into assets/models/scara/parts/
 cmake -B build -S . -G "Visual Studio 17 2022"
 cmake --build build --config Release

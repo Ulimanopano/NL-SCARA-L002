@@ -1,5 +1,5 @@
 // FluidNC simulado: protocolo (reportes de estado, ok/error y búfer).
-// Cada caso cita el comportamiento del firmware (FluidNC/, solo lectura).
+// Cada caso cita el comportamiento del firmware (firmware/, solo lectura).
 #include "virtual_fluidnc_fixture.h"
 
 class VirtualFluidNCProtocolTest : public QObject {

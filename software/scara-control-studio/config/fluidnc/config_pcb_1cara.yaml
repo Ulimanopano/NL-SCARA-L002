@@ -1,4 +1,4 @@
-# Config FluidNC para la placa nueva SCARA_LASER_1cara (PCB-Kicad).
+# Config FluidNC para la placa nueva SCARA_LASER_1cara (hardware/pcb).
 # NO es el config de la placa vieja (config.yaml). SIN COMPILAR NI PROBAR EN HARDWARE.
 # Requiere el cambio de INA219.cpp (i2c_num por sensor) de la rama pcb-1cara.
 #

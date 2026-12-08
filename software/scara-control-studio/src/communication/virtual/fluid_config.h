@@ -8,7 +8,7 @@
 /**
  * @brief Datos de config/fluidnc/config.yaml que usa el FluidNC simulado.
  *
- * Es una copia de FluidNC/config.yaml (la prueba FluidConfigTests comprueba
+ * Es una copia de firmware/config.yaml (la prueba FluidConfigTests comprueba
  * que coinciden). Los valores por defecto son los del firmware cuando la
  * clave no aparece:
  *  - Machine/Axis.h:33-37  (steps_per_mm 80, max_rate 1000, accel 25, travel 1000)
@@ -64,7 +64,7 @@ struct FluidConfig {
     bool mustHome = false;
     bool verboseErrors = false;
 
-    // ToolPWM (FluidNC/esp32/ToolSpindle.cpp)
+    // ToolPWM (firmware/FluidNC/esp32/ToolSpindle.cpp)
     bool hasToolSpindle = false;
     bool interlock = true;
     int gripperToolNum = 1;
