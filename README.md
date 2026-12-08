@@ -34,11 +34,10 @@ This repository brings together everything needed to drive a SCARA arm with a la
 ```mermaid
 flowchart LR
     U([User]) --> APP[SCARA Control Studio<br/>Qt 6]
-    APP -- "G-code<br/>USB/Serial or WiFi (Telnet)" --> FW[FluidNC<br/>ESP32 on the control board]
+    APP <-- "G-code ⇄ status / MPos<br/>USB/Serial or WiFi (Telnet)" --> FW[FluidNC<br/>ESP32 on the control board]
+    APP -. "Simulation only mode" .-> V[Simulated FluidNC<br/>inside the app]
     FW --> M[Stepper motors<br/>shoulder · elbow · Z]
     FW --> L[Laser]
-    FW -- "status and MPos" --> APP
-    APP -. "Simulation only mode" .-> V[Simulated FluidNC<br/>inside the app]
 ```
 
 ## 🚧 Project status

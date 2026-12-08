@@ -34,15 +34,15 @@ solved with **14 wire jumpers** on the top side.
 ```mermaid
 flowchart LR
     V12[12 V input] --> BUCK[MP1584<br/>12 V → 5 V]
-    BUCK --> ESP[ESP32 DevKit<br/>FluidNC]
     V12 --> INA[5 × INA219<br/>current]
-    INA --> DRV[4 × A4988]
-    ESP -- "STEP / DIR / ENA" --> DRV
-    DRV --> MOT[Motors<br/>shoulder · elbow · Z]
-    ESP -- "I²C" --> INA
     FC[Limit switches<br/>L1–L4 + E-stop] --> ESP
+    BUCK -- "5 V" --> ESP[ESP32 DevKit<br/>FluidNC]
+    INA -. "I²C readings" .-> ESP
+    INA -- "12 V" --> DRV[4 × A4988]
+    ESP -- "STEP / DIR / ENA" --> DRV
     ESP -- "L_S" --> LAS[Laser]
     ESP -- "NEO" --> LED[NeoPixel]
+    DRV --> MOT[Motors<br/>shoulder · elbow · Z]
 ```
 
 ## 📸 Views
