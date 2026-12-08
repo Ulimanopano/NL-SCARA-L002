@@ -33,16 +33,41 @@ cmake --build build --config Release
 
 ### Everyone else
 
-1. Get the 3D model of the arm from the original source:
+> [!WARNING]
+> **The original files do not work as they are.** Even if you buy or download the model from
+> How To Mechatronics, it is not ready for the app. The meshes here were made by re-working the
+> CAD model by hand: re-orienting the parts on the Z axis and rebuilding the robot as one
+> subassembly per moving body. You will have to do the same work.
+
+1. **Get the model** from the original source:
    [How To Mechatronics – SCARA robot](https://howtomechatronics.com/projects/scara-robot-how-to-build-your-own-arduino-based-robot/)
    (the article links to the 3D model and STL files).
-2. Export **each part of the assembly** as a **binary STL in millimetres**, keeping the assembly
-   coordinates (the drawing pose: arm extended along +X, Z up, origin on the J1 axis). Don't
-   move parts to the origin.
-3. Name each file as in the `file` field of `parts.json`, for example `base_base_1.stl` or
-   `arm1_arm_1_1.stl`, and put them all in this folder.
-4. Re-run CMake and build.
+2. **Re-orient the parts on the Z axis.** In the app every part is placed in one common frame, the
+   *drawing pose*:
+   - Z axis pointing up, along the column.
+   - Origin on the J1 (shoulder) rotation axis.
+   - Arm fully extended along +X.
+   - Units in millimetres.
 
-Our version of the arm has a few adaptations (laser instead of gripper, 3 axes), so some parts
+   The parts in the original model are not laid out this way, so each one has to be moved and
+   rotated into this frame.
+3. **Rebuild the robot as four subassemblies**, one per body that moves as a unit. The app moves
+   each subassembly with its own joint, so a part in the wrong subassembly moves the wrong way:
+
+   | Subassembly | Parts | Moves with | `body` in `parts.json` | File prefix |
+   |---|:---:|---|---|---|
+   | `Sub_Base` | 16 | Nothing (fixed base) | `base` | `base_` |
+   | `Sub_Columna_J1` | 29 | J1 rotation | `column` | `column_` |
+   | `Sub_Brazo1_Z` | 22 | Z travel (and J1) | `arm1` | `arm1_` |
+   | `Sub_Brazo2_J2` | 12 | J2 rotation (and J1, Z) | `arm2` | `arm2_` |
+
+   The `group` field is only for the Explore view; what moves a part is its `body`.
+4. **Export each part** of the assembly as a **binary STL in millimetres**, keeping the assembly
+   coordinates. Don't move parts back to their own origin.
+5. **Name each file** as in the `file` field of `parts.json`, for example `base_base_1.stl` or
+   `arm1_arm_1_1.stl`, and put them all in this folder.
+6. Re-run CMake and build.
+
+Our version of the arm also has a few changes (laser instead of gripper, 3 axes), so some parts
 may not match the original model exactly. The app loads whatever meshes it finds and reports any
 missing file in its log.
