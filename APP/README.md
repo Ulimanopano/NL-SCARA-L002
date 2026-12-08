@@ -1,67 +1,82 @@
 # SCARA Control Studio
 
-Aplicación de escritorio en C++17 / Qt 6 para controlar un brazo robótico SCARA de 3 ejes con
-controladora FluidNC (ESP32) y un láser como efector.
+Desktop app in C++17 / Qt 6 to control a 3-axis SCARA robot arm running FluidNC (ESP32), with a
+laser as the tool.
 
-## Qué es
+> **Note:** the user interface is in **Spanish**. Button and tab names below are given in English
+> with the Spanish label in parentheses where it helps.
 
-- **Control del robot:** jog, homing, PARO (tecla Esc en toda la app), desbloqueo de alarma y
-  terminal G-code. Conexión por USB/Serial o por WiFi (Telnet, puerto 23).
-- **Dos modos con los mismos controles:**
-  - **Físico-virtual:** el robot real. La vista 3D muestra la posición que reporta FluidNC
-    (`MPos`); no predice ni inventa posiciones.
-  - **Solo virtual:** un FluidNC simulado dentro de la app (`VirtualFluidNC`) que responde como
-    el firmware (estados, `ok`/`error:`, alarmas, homing, reportes). No abre puertos. Permite
-    elegir la placa simulada y tiene velocidad ×1 / ×10.
-- **Ir a · Puntos · rastro:** movimientos a un punto o por una lista de puntos, a F200 y dentro
-  del recorrido de la placa.
-- **CAM (imagen → G-code):** modo vectorial (contornos con suavizado subpíxel) y modo raster
-  (escala de grises, potencia por punto). Vista previa 2D/3D.
-- **Explorar:** en Solo virtual, el brazo se ve desarmado por piezas.
-- **Perfiles de robot en JSON:** la geometría, límites y home no están en el código.
+<img src="../docs/images/app/control-3d.png" alt="Main control screen" width="760">
 
-### Cinemática
+## What it does
 
-El firmware trabaja en modo cartesiano con cinemática directa: cada eje del G-code mueve una
-articulación. La cinemática inversa la calcula la app.
+- **Robot control:** jog, homing, E-stop (**Esc** key anywhere in the app — *PARO*), alarm unlock
+  and a G-code terminal. Connects over USB/Serial or WiFi (Telnet, port 23).
+- **Two modes with the same controls:**
+  - **Physical-virtual** (*Físico-virtual*): the real robot. The 3D view shows the position
+    FluidNC reports (`MPos`); it never predicts or invents positions.
+  - **Simulation only** (*Solo virtual*): a simulated FluidNC inside the app (`VirtualFluidNC`)
+    that answers like the firmware (states, `ok`/`error:`, alarms, homing, reports). It opens no
+    ports. You can pick the simulated board and run at ×1 / ×10 speed.
+- **Go to · Points · trace** (*Ir a · Puntos*): move to a point or through a list of points, at
+  F200 and within the board's travel limits.
+- **CAM (image → G-code):** vector mode (contours with sub-pixel smoothing) and raster mode
+  (grayscale, power per dot). 2D/3D preview.
+- **Explore** (*Explorar*): in Simulation only, the arm is shown taken apart by part groups.
+- **Robot profiles in JSON:** geometry, limits and home position are not hard-coded.
 
-| Eje G-code | Articulación | Unidad | Rango | Home |
+| Go to · Points · trace | Explore |
+|:---:|:---:|
+| <img src="../docs/images/app/go-to-trace.png" alt="Go to with trace" width="400"> | <img src="../docs/images/app/explore.png" alt="Explore view" width="400"> |
+| **Simulation only** | **CAM** |
+| <img src="../docs/images/app/simulation-only.png" alt="Simulation only mode" width="400"> | <img src="../docs/images/app/cam.png" alt="CAM tab" width="400"> |
+
+### Kinematics
+
+The firmware runs in Cartesian mode with direct (forward) kinematics: each G-code axis moves one
+joint. The app computes the inverse kinematics.
+
+| G-code axis | Joint | Unit | Range | Home |
 |---|---|---|---|---|
-| `X` | Hombro (J1) | grados | 0 a 171 | 171 |
-| `Y` | Codo (J2) | grados | 0 a 291 | 291 |
-| `Z` | Altura del láser | mm | 0 a 170 | 170 |
+| `X` | Shoulder (J1) | degrees | 0 to 171 | 171 |
+| `Y` | Elbow (J2) | degrees | 0 to 291 | 291 |
+| `Z` | Laser height | mm | 0 to 170 | 170 |
 
-Brazos: L1 = 228 mm (hombro → codo), L2 = 136.5 mm (codo → láser).
+Links: L1 = 228 mm (shoulder → elbow), L2 = 136.5 mm (elbow → laser).
 
-## Estructura
+The arm used for testing is the SCARA design by
+[How To Mechatronics](https://howtomechatronics.com/projects/scara-robot-how-to-build-your-own-arduino-based-robot/).
+See the [main README](../README.md#-the-mechanical-design).
+
+## Layout
 
 ```
 scara-control-studio/
   src/
-    app/             Sesión del robot; Ir a, Puntos y rastro
-    cam/             Imagen → contornos / raster → G-code
-    common/          Constantes compartidas
-    communication/   Protocolo FluidNC, transporte Serial y TCP
-      virtual/       FluidNC simulado (Solo virtual)
-    control/         Seguridad, trayectorias, jog
-    execution/       Streaming de G-code, calibración
-    gui/             Ventana principal, paneles y secciones
-    motion/          Ficha del robot y planificador de trayectorias
-    profiles/        Carga de perfiles JSON
-    robot/           FluidBackend (el mismo para el robot y el simulador)
-    simulation/      Cinemática directa/inversa y vista 3D
-  tests/             Pruebas QtTest
+    app/             Robot session; Go to, Points and trace
+    cam/             Image → contours / raster → G-code
+    common/          Shared constants
+    communication/   FluidNC protocol, Serial and TCP transport
+      virtual/       Simulated FluidNC (Simulation only)
+    control/         Safety, trajectories, jog
+    execution/       G-code streaming, calibration
+    gui/             Main window, panels and sections
+    motion/          Robot spec and trajectory planner
+    profiles/        JSON profile loading
+    robot/           FluidBackend (same for the robot and the simulator)
+    simulation/      Forward/inverse kinematics and 3D view
+  tests/             QtTest tests
   config/
-    profiles/        Perfil del robot (scara_custom_v1.json)
-    fluidnc/         Copias de los config.yaml del firmware, una por placa
-  assets/            Modelos 3D y ejemplos
-Scara_directa.yaml   Configuración de FluidNC del robot de referencia
+    profiles/        Robot profile (scara_custom_v1.json)
+    fluidnc/         Copies of the firmware config.yaml files, one per board
+  assets/            3D models and examples
+Scara_directa.yaml   FluidNC config of the reference robot
 ```
 
-## Compilar y probar
+## Build and test
 
-Requisitos: Windows, Visual Studio 2022 (MSVC), Qt 6.10 (Core, Gui, Widgets, SerialPort,
-Network, OpenGL, OpenGLWidgets, Test) y CMake ≥ 3.16. La ruta de Qt está en
+Requirements: Windows, Visual Studio 2022 (MSVC), Qt 6.10 (Core, Gui, Widgets, SerialPort,
+Network, OpenGL, OpenGLWidgets, Test) and CMake ≥ 3.16. The Qt path is set in
 `scara-control-studio/CMakeLists.txt` (`CMAKE_PREFIX_PATH`).
 
 ```bash
@@ -71,51 +86,62 @@ cmake --build build --config Release
 cd build && ctest -C Release --output-on-failure
 ```
 
-Si la carpeta del firmware (`../FluidNC`, junto a `APP`) existe, algunas pruebas comparan las
-alarmas y las copias de `config/fluidnc/` con el firmware; sin ella esas comparaciones se omiten.
+If the firmware folder (`../FluidNC`, next to `APP`) exists, some tests compare the alarms and the
+copies in `config/fluidnc/` against the firmware; without it those comparisons are skipped.
 
-## Qué falta
+### Screenshots from the command line
 
-### Antes de usar el robot físico
+The app can save a screenshot of its window and close, which is how the images in this README were
+made (options are in Spanish):
 
-La app y el simulador pasan sus pruebas, pero **esta versión no se ha probado en el robot
-físico**.
+```bash
+SCARAControlApp.exe --size 1600x900 --seccion virtual --pestana CAM --captura cam.png
+SCARAControlApp.exe --size 1600x900 --seccion virtual --demo explorar-general-100 --captura explore.png
+```
 
-1. **Pasos por grado** (`steps_per_mm`): enviar un jog conocido (p. ej. 10°) y medir. En la
-   placa nueva, X 177.78 e Y 142.22 son calculados con 1/16 de micropaso, no medidos; Z 135
-   tampoco está medido.
-2. **Sentido de cada eje:** comprobar con pasos pequeños que J1+, J2+ y Z+ van hacia su final de
-   carrera. Si uno va al revés, se corrige con `:low` en su `direction_pin`.
-3. **Signo de θ2:** el offset entre ángulo matemático y físico está aplicado, pero el signo del
-   codo no se ha verificado en una pose no extendida.
-4. **Polaridad del PARO** (`estop_pin`, placa nueva): suelto no debe aparecer `E` en `|Pn:`;
-   pulsado sí, con ALARM:13.
-5. **Prueba lenta con la mano en el PARO:** jog pequeño, homing, "Ir a" y un trabajo con el
-   láser apagado, en ese orden.
+## What's missing
 
-### Limitaciones conocidas
+### Before using the physical robot
 
-- **Sensor del láser:** todo trabajo empieza con `M6 T100`. Con `interlock: true`, FluidNC exige
-  que el sensor INA219 `tool` detecte el láser; si no, da ALARM:17 y ningún trabajo con láser
-  corre en el robot real.
-- **Potencia del láser:** la app envía `S` de 0 a 255 y `speed_map` va de 0 a 1000; el máximo de
-  la app es cerca del 25 % de potencia.
-- **Sin encoders:** FluidNC reporta la posición ordenada, no la medida. Si un motor pierde pasos
-  nadie lo detecta; solo un nuevo homing corrige la referencia.
-- **Simulador aproximado:** no replica el planificador de FluidNC (lookahead, uniones entre
-  segmentos); tiempos y trayectorias de Solo virtual son aproximados.
-- **Retraso del 3D:** unos 250 ms, por el intervalo de los reportes de estado.
-- **Placa `SCARA_LASER_1cara`:** su configuración del firmware no se ha compilado ni probado.
-- **Solo Windows:** la ruta de Qt está fija en `CMakeLists.txt`.
+The app and the simulator pass their tests, but **this version has not been tested on the physical
+robot**. The new control board is being tested on hardware, and its compatibility with FluidNC
+still has to be confirmed.
 
-### Pendiente en el código
+1. **Steps per degree** (`steps_per_mm`): send a known jog (e.g. 10°) and measure. On the new board,
+   X 177.78 and Y 142.22 are calculated for 1/16 microstepping, not measured; Z 135 is not measured
+   either.
+2. **Direction of each axis:** check with small moves that J1+, J2+ and Z+ go towards their limit
+   switch. If one is reversed, fix it with `:low` on its `direction_pin`.
+3. **Sign of θ2:** the offset between the math angle and the physical angle is applied, but the
+   elbow sign has not been checked in a non-extended pose.
+4. **E-stop polarity** (`estop_pin`, new board): released, `E` must not appear in `|Pn:`; pressed,
+   it must, with ALARM:13.
+5. **Slow test with a hand on the E-stop:** small jog, homing, "Go to" and a job with the laser off,
+   in that order.
 
-- Carga de SVG vectorial (`src/cam/loaders/design_loader.cpp`).
-- Generación de trayectorias con offset (`src/gui/panels/cam_panel.cpp`).
-- `SimulationController`: conversión de ToolPath y G-code a trayectoria y movimiento punto a
-  punto (`src/simulation/simulation_controller.cpp`).
+### Known limitations
 
-## Seguridad
+- **Laser sensor:** every job starts with `M6 T100`. With `interlock: true`, FluidNC requires the
+  INA219 `tool` sensor to detect the laser; otherwise it raises ALARM:17 and no laser job runs on
+  the real robot.
+- **Laser power:** the app sends `S` from 0 to 255 while `speed_map` goes from 0 to 1000, so the
+  app's maximum is about 25 % power.
+- **No encoders:** FluidNC reports the commanded position, not a measured one. If a motor skips
+  steps nobody notices; only a new homing restores the reference.
+- **Approximate simulator:** it does not replicate FluidNC's planner (lookahead, junctions between
+  segments); timings and paths in Simulation only are approximate.
+- **3D lag:** about 250 ms, due to the status report interval.
+- **`SCARA_LASER_1cara` board:** its firmware configuration has not been compiled or tested.
+- **Windows only:** the Qt path is hard-coded in `CMakeLists.txt`.
 
-Este proyecto mueve un brazo motorizado con un láser real: usar lentes de protección adecuados
-al láser, no dejarlo encendido sin supervisión y tener el PARO al alcance.
+### To do in the code
+
+- SVG vector loading (`src/cam/loaders/design_loader.cpp`).
+- Offset toolpath generation (`src/gui/panels/cam_panel.cpp`).
+- `SimulationController`: ToolPath and G-code to trajectory conversion and point-to-point motion
+  (`src/simulation/simulation_controller.cpp`).
+
+## Safety
+
+This project moves a motorized arm with a real laser: wear laser safety glasses rated for the laser,
+never leave it on unattended and keep the E-stop within reach.
