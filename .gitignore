@@ -34,3 +34,7 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Modelos 3D del brazo de How To Mechatronics: no se distribuyen
+# (ver APP/scara-control-studio/assets/models/scara/parts/README.md)
+APP/scara-control-studio/assets/models/scara/parts/*.stl

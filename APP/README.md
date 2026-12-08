@@ -69,7 +69,7 @@ scara-control-studio/
   config/
     profiles/        Robot profile (scara_custom_v1.json)
     fluidnc/         Copies of the firmware config.yaml files, one per board
-  assets/            3D models and examples
+  assets/            Examples and parts.json (arm STL meshes not included, see below)
 Scara_directa.yaml   FluidNC config of the reference robot
 ```
 
@@ -85,6 +85,12 @@ cmake -B build -S . -G "Visual Studio 17 2022"
 cmake --build build --config Release
 cd build && ctest -C Release --output-on-failure
 ```
+
+**Arm 3D models:** the STL meshes of the arm are **not included** in this repository (they belong to
+How To Mechatronics). Without them the app still builds and runs, with a simplified 3D view, and the
+tests that need them are skipped. See
+[`assets/models/scara/parts/README.md`](scara-control-studio/assets/models/scara/parts/README.md)
+for how to get them.
 
 If the firmware folder (`../FluidNC`, next to `APP`) exists, some tests compare the alarms and the
 copies in `config/fluidnc/` against the firmware; without it those comparisons are skipped.

@@ -110,7 +110,7 @@ The original is a 3D-printed arm with NEMA 17 steppers, GT2 belt reductions on t
 
 **Arm lengths:** L1 = 228 mm (shoulder → elbow) · L2 = 136.5 mm (elbow → laser). FluidNC moves each joint directly (one G-code axis per joint) and the app solves the inverse kinematics.
 
-All credit for the mechanical design goes to How To Mechatronics. The original 3D model and STL files are available from How To Mechatronics.
+All credit for the mechanical design goes to How To Mechatronics. **The arm's 3D model and STL files are not included in this repository**; get them from the original source. The app works without them (with a simplified 3D view); see [how to add them](APP/scara-control-studio/assets/models/scara/parts/README.md).
 
 ## 🗺️ Roadmap
 

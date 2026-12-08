@@ -14,6 +14,10 @@ namespace {
         return true;
     }
 
+    // Las mallas STL no están en el repositorio (ver parts/README.md); sin ellas
+    // solo se prueban parts.json y el validador.
+    const char* const kNoMeshes = "Faltan las mallas STL del brazo (no vienen en el repositorio): ver assets/models/scara/parts/README.md";
+
 }
 
 class ScaraPartsTest : public QObject {
@@ -21,6 +25,7 @@ class ScaraPartsTest : public QObject {
 
     scara_parts::Catalog catalog_;
     std::vector<std::vector<scara_model::Triangle>> meshes_;
+    bool meshes_available_ = false;
 
 private slots:
     void initTestCase() {
@@ -28,6 +33,8 @@ private slots:
         QVERIFY(readFile(kPartsDir + "parts.json", json));
         QStringList errors;
         QVERIFY2(scara_parts::parseCatalog(json, catalog_, errors), qPrintable(errors.join("\n")));
+        meshes_available_ = QFile::exists(kPartsDir + catalog_.parts.front().file);
+        if (!meshes_available_) return;
         QVERIFY2(scara_parts::loadMeshes(catalog_,
                      [](const QString& file, QByteArray& data) { return readFile(kPartsDir + file, data); },
                      meshes_, errors),
@@ -56,6 +63,7 @@ private slots:
     }
 
     void allFilesLoad() {
+        if (!meshes_available_) QSKIP(kNoMeshes);
         QCOMPARE(meshes_.size(), catalog_.parts.size());
         for (std::size_t i = 0; i < meshes_.size(); ++i) {
             QVERIFY2(!meshes_[i].empty(), qPrintable(catalog_.parts[i].file));
@@ -63,6 +71,7 @@ private slots:
     }
 
     void totalTriangles() {
+        if (!meshes_available_) QSKIP(kNoMeshes);
         std::size_t total = 0;
         for (const auto& mesh : meshes_) total += mesh.size();
         QCOMPARE(total, std::size_t(259110));
@@ -70,6 +79,7 @@ private slots:
 
     // El que usan los visores: desde los recursos del ejecutable
     void sharedModelLoadsFromResources() {
+        if (!meshes_available_) QSKIP(kNoMeshes);
         const scara_parts::Model& model = scara_parts::sharedModel();
         QVERIFY2(model.ok(), qPrintable(model.errors.join("\n")));
         QCOMPARE(model.catalog.parts.size(), std::size_t(79));
@@ -108,6 +118,7 @@ private slots:
     // En el fondo de carrera el carro (piezas impresas del brazo 1) no atraviesa
     // la tapa inferior de la columna (z = 100.2)
     void carriageClearsColumnCover() {
+        if (!meshes_available_) QSKIP(kNoMeshes);
         double min_z = 1e9;
         int parts = 0;
         for (std::size_t i = 0; i < catalog_.parts.size(); ++i) {

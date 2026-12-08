@@ -51,6 +51,12 @@
 #include <QStatusBar>
 
 // Simula un trabajo en curso sin conectar ningún robot
+// Las pruebas de Explorar necesitan las mallas STL del brazo, que no vienen en el
+// repositorio (ver assets/models/scara/parts/README.md).
+#define SKIP_WITHOUT_MESHES()                                                        \
+    if (scara_parts::sharedModel().triangleCount() == 0)                              \
+    QSKIP("Faltan las mallas STL del brazo (no vienen en el repositorio): ver assets/models/scara/parts/README.md")
+
 class JobRunningWindow : public MainWindow {
 public:
     using MainWindow::MainWindow;
@@ -1468,6 +1474,7 @@ private slots:
     // Explorar (en Solo virtual) no cambia la posición del robot simulado; al
     // salir vuelven la cámara de antes y la pose del robot
     void exploreKeepsPositionAndRestoresCamera() {
+        SKIP_WITHOUT_MESHES();
         goExplore();
         jogSimTo(0, 20.0);
         RobotSession* simulation = vsession();
@@ -1502,6 +1509,7 @@ private slots:
     // Con un movimiento en curso: sigue al entrar, el modelo explotado no se
     // mueve, y al salir se ve la posición actual
     void exploreWithMovementInProgress() {
+        SKIP_WITHOUT_MESHES();
         goExplore();
         RobotSession* simulation = vsession();
         const scara::JointPos start = simulation->position();
@@ -1526,6 +1534,7 @@ private slots:
     // movimiento) y se ocultan el rastro y "Limpiar rastro"; el aviso de
     // simulación sigue. Al salir todo vuelve como estaba.
     void exploreSwapsPanelAndHidesTrail() {
+        SKIP_WITHOUT_MESHES();
         openWithRobot();
         goExplore();
         jogSimTo(0, 20.0);
@@ -1553,6 +1562,7 @@ private slots:
     // Etiquetas de cada grupo: repetidas juntas, sin encimarse ni cruzarse y
     // señalando dentro de la vista
     void exploreLabelsPerGroup() {
+        SKIP_WITHOUT_MESHES();
         goExplore();
         vbutton("Explorar")->click();
         // A varios anchos de ventana (en la angosta los nombres largos se parten)
@@ -1600,6 +1610,7 @@ private slots:
     // descripción; clic en vacío deselecciona; arrastrar gira sin elegir;
     // doble clic vuelve a encuadrar
     void explorePickFromListAndView() {
+        SKIP_WITHOUT_MESHES();
         goExplore();
         vbutton("Explorar")->click();
         openGroup("link1");
@@ -1664,6 +1675,7 @@ private slots:
 
     // La animación del deslizador termina en el factor pedido (0 % y 100 %)
     void exploreSliderAnimatesToTarget() {
+        SKIP_WITHOUT_MESHES();
         goExplore();
         vbutton("Explorar")->click();
         explore()->setFactorPercent(0);

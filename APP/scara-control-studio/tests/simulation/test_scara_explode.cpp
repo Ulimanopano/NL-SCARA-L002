@@ -43,6 +43,8 @@ class ScaraExplodeTest : public QObject {
 
 private slots:
     void initTestCase() {
+        // Sin las mallas STL (no vienen en el repositorio) no hay nada que medir
+        if (model().triangleCount() == 0) QSKIP("Faltan las mallas STL del brazo (no vienen en el repositorio): ver assets/models/scara/parts/README.md");
         QVERIFY2(model().ok(), qPrintable(model().errors.join("\n")));
         QCOMPARE(sharedLocalBoxes().size(), catalog().parts.size());
     }
