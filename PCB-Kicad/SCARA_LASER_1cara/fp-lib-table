@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "ProtoFlow") (type "KiCad") (uri "${KIPRJMOD}/ProtoFlow.pretty") (options "") (descr "SCARA LASER"))
+)

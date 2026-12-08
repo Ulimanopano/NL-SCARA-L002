@@ -2,18 +2,19 @@
 
 # NL-SCARA-L002
 
-**Brazo robótico SCARA de 3 ejes con láser: firmware, app de control y simulador**
+**Brazo robótico SCARA de 3 ejes con láser: placa, firmware, app de control y simulador**
 
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white)
 ![Qt 6](https://img.shields.io/badge/Qt-6.10-41CD52?logo=qt&logoColor=white)
 ![ESP32](https://img.shields.io/badge/ESP32-FluidNC-E7352C?logo=espressif&logoColor=white)
 ![CMake](https://img.shields.io/badge/CMake-%E2%89%A5%203.16-064F8C?logo=cmake&logoColor=white)
 ![Plataforma](https://img.shields.io/badge/plataforma-Windows-0078D6?logo=windows&logoColor=white)
+![KiCad 10](https://img.shields.io/badge/KiCad-10.0-314CB0?logo=kicad&logoColor=white)
 ![Licencia firmware](https://img.shields.io/badge/firmware-GPLv3-blue)
 
-<img src="APP/scara-control-studio/assets/MODULO%20CARTECIANO.jpg" alt="Pistas de cobre de la placa controladora" width="720">
+<img src="PCB-Kicad/imagenes/pcb_3d_perspectiva.png" alt="Vista 3D de la placa controladora" width="720">
 
-<sub>Pistas de la placa controladora del brazo</sub>
+<sub>Placa controladora SCARA_LASER_1cara (render de KiCad)</sub>
 
 </div>
 
@@ -25,6 +26,7 @@
 |---|---|
 | [`APP/`](APP/) | **SCARA Control Studio**: app de escritorio (C++17 / Qt 6) para mover el brazo, simularlo en 3D y convertir imágenes en G-code para el láser. |
 | [`FluidNC/`](FluidNC/) | Firmware **FluidNC** para el ESP32, con la configuración del robot y una versión de escritorio que se conecta a un simulador por WebSocket. |
+| [`PCB-Kicad/`](PCB-Kicad/) | **Placa controladora** de una sola cara en KiCad 10: ESP32, 4 drivers A4988, 5 sensores INA219, finales de carrera y PARO. |
 
 ```mermaid
 flowchart LR
@@ -77,6 +79,10 @@ Los detalles (estructura del código, pruebas y pendientes) están en [`APP/READ
 El firmware es FluidNC compilado con PlatformIO. Las configuraciones del robot son
 [`FluidNC/config.yaml`](FluidNC/config.yaml) y [`FluidNC/config_pcb_1cara.yaml`](FluidNC/config_pcb_1cara.yaml).
 Para instalarlo y configurarlo, consulta [`FluidNC/README.md`](FluidNC/README.md) y la [wiki de FluidNC](http://wiki.fluidnc.com).
+
+## 🔌 Placa controladora
+
+PCB de una sola cara, de agujero pasante, pensada para fabricarse en casa. Componentes, esquemático por hojas y vistas 3D en [`PCB-Kicad/README.md`](PCB-Kicad/README.md).
 
 ## 🚧 Estado
 

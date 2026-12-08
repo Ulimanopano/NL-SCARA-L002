@@ -1,0 +1,117 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-26T10:40:05",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.7",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/482d8fcf-1072-55b4-809d-f1fca33b29ff",
+            "violations": []
+        },
+        {
+            "path": "/Drivers y motores/",
+            "uuid_path": "/482d8fcf-1072-55b4-809d-f1fca33b29ff/c6258f93-d51f-5a32-ae72-57fb16ed4aa9",
+            "violations": [
+                {
+                    "description": "Input pin not driven by any Output pins",
+                    "items": [
+                        {
+                            "description": "Symbol U6 Pin 5 [~{RESET}, Input, Line]",
+                            "pos": {
+                                "x": 69.85,
+                                "y": 66.04
+                            },
+                            "uuid": "adee1053-c473-5149-a51d-286e4f783504"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_driven"
+                },
+                {
+                    "description": "Input pin not driven by any Output pins",
+                    "items": [
+                        {
+                            "description": "Symbol U3 Pin 5 [~{RESET}, Input, Line]",
+                            "pos": {
+                                "x": 69.85,
+                                "y": 173.99
+                            },
+                            "uuid": "be4b312c-a9a5-5eea-a3d3-c659259ed9d3"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_driven"
+                },
+                {
+                    "description": "Input pin not driven by any Output pins",
+                    "items": [
+                        {
+                            "description": "Symbol U5 Pin 5 [~{RESET}, Input, Line]",
+                            "pos": {
+                                "x": 261.62,
+                                "y": 66.04
+                            },
+                            "uuid": "3e2adc56-d323-581a-919f-87923d1984d8"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_driven"
+                },
+                {
+                    "description": "Input pin not driven by any Output pins",
+                    "items": [
+                        {
+                            "description": "Symbol U4 Pin 5 [~{RESET}, Input, Line]",
+                            "pos": {
+                                "x": 261.62,
+                                "y": 173.99
+                            },
+                            "uuid": "ec50d8c0-d3ff-50f4-b12f-cb3b26eb9c14"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_driven"
+                }
+            ]
+        },
+        {
+            "path": "/Finales de carrera y paro/",
+            "uuid_path": "/482d8fcf-1072-55b4-809d-f1fca33b29ff/2a7ae724-8982-53f8-8645-9b6866df1456",
+            "violations": []
+        },
+        {
+            "path": "/Sensores de corriente/",
+            "uuid_path": "/482d8fcf-1072-55b4-809d-f1fca33b29ff/71c8aa98-5c19-5ccd-9288-f8282ae2d061",
+            "violations": []
+        },
+        {
+            "path": "/Puentes de alambre/",
+            "uuid_path": "/482d8fcf-1072-55b4-809d-f1fca33b29ff/d8e2dfbc-eb9b-54c4-b40f-927f1ef12308",
+            "violations": []
+        }
+    ],
+    "source": "SCARA_LASER_1cara.kicad_sch"
+}

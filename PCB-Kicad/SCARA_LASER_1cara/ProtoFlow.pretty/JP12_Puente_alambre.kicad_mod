@@ -1,0 +1,11 @@
+(footprint "JP12_Puente_alambre"
+  (version 20240108)
+  (generator "scara_router")
+  (layer "F.Cu")
+  (attr through_hole)
+  (property "Reference" "REF**" (at 0 -1.7) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))
+  (property "Value" "JP12_Puente_alambre" (at 0 1.9) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))
+  (fp_line (start 0 0) (end 4.5 4.5) (stroke (width 0.3) (type solid)) (layer "F.SilkS"))
+  (pad "1" thru_hole circle (at 0 0) (size 1.8 1.8) (drill 1) (layers "B.Cu" "B.Mask") (remove_unused_layers yes) (keep_end_layers no) (zone_layer_connections "B.Cu") )
+  (pad "2" thru_hole circle (at 4.5 4.5) (size 1.8 1.8) (drill 1) (layers "B.Cu" "B.Mask") (remove_unused_layers yes) (keep_end_layers no) (zone_layer_connections "B.Cu") )
+)

@@ -1,0 +1,4 @@
+(version 1)
+(rule "Ancho de pista de 1.55 mm"
+  (constraint track_width (min 1.55mm) (opt 1.55mm) (max 1.55mm))
+)

@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "SCARA") (type "KiCad") (uri "${KIPRJMOD}/SCARA.kicad_sym") (options "") (descr "SCARA LASER"))
+)

@@ -1,0 +1,1897 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-28T12:46:26",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.7",
+    "schematic_parity": [],
+    "source": "Prueba_alambres.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Courtyards overlap",
+            "items": [
+                {
+                    "description": "Huella C13",
+                    "pos": {
+                        "x": 119.75,
+                        "y": 143.5
+                    },
+                    "uuid": "0d683e44-45f9-47e7-8d94-f03fba3617df"
+                },
+                {
+                    "description": "Huella U6",
+                    "pos": {
+                        "x": 118.75,
+                        "y": 136.25
+                    },
+                    "uuid": "fc116e3e-29ee-4a04-b813-7811fae780db"
+                }
+            ],
+            "severity": "error",
+            "type": "courtyards_overlap"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "Pad PTH 1 [-VIN_1] de C13",
+                    "pos": {
+                        "x": 121.02,
+                        "y": 143.5
+                    },
+                    "uuid": "8cb7d33b-d162-4ab3-8cd9-918d1fbb7cb7"
+                },
+                {
+                    "description": "Huella U6",
+                    "pos": {
+                        "x": 118.75,
+                        "y": 136.25
+                    },
+                    "uuid": "fc116e3e-29ee-4a04-b813-7811fae780db"
+                }
+            ],
+            "severity": "error",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "Pad PTH 2 [GND] de C13",
+                    "pos": {
+                        "x": 118.48,
+                        "y": 143.5
+                    },
+                    "uuid": "f33dbcd4-2304-41a1-9be4-d29f42f33269"
+                },
+                {
+                    "description": "Huella U6",
+                    "pos": {
+                        "x": 118.75,
+                        "y": 136.25
+                    },
+                    "uuid": "fc116e3e-29ee-4a04-b813-7811fae780db"
+                }
+            ],
+            "severity": "error",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "Courtyards overlap",
+            "items": [
+                {
+                    "description": "Huella C26",
+                    "pos": {
+                        "x": 120.0,
+                        "y": 90.75
+                    },
+                    "uuid": "4bab4b02-2914-413c-915e-50a8c799f550"
+                },
+                {
+                    "description": "Huella U3",
+                    "pos": {
+                        "x": 119.75,
+                        "y": 82.75
+                    },
+                    "uuid": "d1f4f5e8-8fdd-4b63-a448-f2216c3861c4"
+                }
+            ],
+            "severity": "error",
+            "type": "courtyards_overlap"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "Pad PTH 1 [-VIN_3] de C26",
+                    "pos": {
+                        "x": 121.27,
+                        "y": 90.75
+                    },
+                    "uuid": "f19f4cea-67d9-425e-94f6-ba2bc5b72703"
+                },
+                {
+                    "description": "Huella U3",
+                    "pos": {
+                        "x": 119.75,
+                        "y": 82.75
+                    },
+                    "uuid": "d1f4f5e8-8fdd-4b63-a448-f2216c3861c4"
+                }
+            ],
+            "severity": "error",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "Pad PTH 2 [GND] de C26",
+                    "pos": {
+                        "x": 118.73,
+                        "y": 90.75
+                    },
+                    "uuid": "a25947af-a9d0-4cf4-ab33-b14692f15704"
+                },
+                {
+                    "description": "Huella U3",
+                    "pos": {
+                        "x": 119.75,
+                        "y": 82.75
+                    },
+                    "uuid": "d1f4f5e8-8fdd-4b63-a448-f2216c3861c4"
+                }
+            ],
+            "severity": "error",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "Courtyards overlap",
+            "items": [
+                {
+                    "description": "Huella U5",
+                    "pos": {
+                        "x": 119.0,
+                        "y": 112.0
+                    },
+                    "uuid": "4c341d39-ee77-4686-ae61-354861e455cb"
+                },
+                {
+                    "description": "Huella C25",
+                    "pos": {
+                        "x": 119.25,
+                        "y": 119.25
+                    },
+                    "uuid": "d184c991-c9d0-471d-b9ad-fb5f4f8ef153"
+                }
+            ],
+            "severity": "error",
+            "type": "courtyards_overlap"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "Pad PTH 1 [-VIN_2] de C25",
+                    "pos": {
+                        "x": 120.52,
+                        "y": 119.25
+                    },
+                    "uuid": "d8a4a5cd-eb88-48f2-a2c7-1f2aa3621549"
+                },
+                {
+                    "description": "Huella U5",
+                    "pos": {
+                        "x": 119.0,
+                        "y": 112.0
+                    },
+                    "uuid": "4c341d39-ee77-4686-ae61-354861e455cb"
+                }
+            ],
+            "severity": "error",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "Pad PTH 2 [GND] de C25",
+                    "pos": {
+                        "x": 117.98,
+                        "y": 119.25
+                    },
+                    "uuid": "c66686f7-6a2f-425d-b82e-4c98494d1b60"
+                },
+                {
+                    "description": "Huella U5",
+                    "pos": {
+                        "x": 119.0,
+                        "y": 112.0
+                    },
+                    "uuid": "4c341d39-ee77-4686-ae61-354861e455cb"
+                }
+            ],
+            "severity": "error",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "Courtyards overlap",
+            "items": [
+                {
+                    "description": "Huella C24",
+                    "pos": {
+                        "x": 119.75,
+                        "y": 59.75
+                    },
+                    "uuid": "d30568cf-56fb-45a2-b864-8a8915a3710d"
+                },
+                {
+                    "description": "Huella U4",
+                    "pos": {
+                        "x": 119.5,
+                        "y": 52.5
+                    },
+                    "uuid": "d5911d8a-5c2a-4152-8418-ab8c4144bc0d"
+                }
+            ],
+            "severity": "error",
+            "type": "courtyards_overlap"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "Pad PTH 1 [-VIN_4] de C24",
+                    "pos": {
+                        "x": 121.02,
+                        "y": 59.75
+                    },
+                    "uuid": "5f1d56ca-9bbf-4548-803c-588016d04a29"
+                },
+                {
+                    "description": "Huella U4",
+                    "pos": {
+                        "x": 119.5,
+                        "y": 52.5
+                    },
+                    "uuid": "d5911d8a-5c2a-4152-8418-ab8c4144bc0d"
+                }
+            ],
+            "severity": "error",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "items": [
+                {
+                    "description": "Pad PTH 2 [GND] de C24",
+                    "pos": {
+                        "x": 118.48,
+                        "y": 59.75
+                    },
+                    "uuid": "eb1064b4-223e-4ce0-8703-ae4995d467dd"
+                },
+                {
+                    "description": "Huella U4",
+                    "pos": {
+                        "x": 119.5,
+                        "y": 52.5
+                    },
+                    "uuid": "d5911d8a-5c2a-4152-8418-ab8c4144bc0d"
+                }
+            ],
+            "severity": "error",
+            "type": "pth_inside_courtyard"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segmento en Edge.Cuts",
+                    "pos": {
+                        "x": 169.9,
+                        "y": 26.5
+                    },
+                    "uuid": "446a3bcd-5286-4cf6-a564-e2d6d44cb092"
+                },
+                {
+                    "description": "Segmento de U19 en F.Silkscreen",
+                    "pos": {
+                        "x": 173.25,
+                        "y": 131.75
+                    },
+                    "uuid": "28fcfdb5-f0b3-4f95-9ecf-891ac4e36350"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segmento en Edge.Cuts",
+                    "pos": {
+                        "x": 169.9,
+                        "y": 26.5
+                    },
+                    "uuid": "446a3bcd-5286-4cf6-a564-e2d6d44cb092"
+                },
+                {
+                    "description": "Segmento de U19 en F.Silkscreen",
+                    "pos": {
+                        "x": 151.25,
+                        "y": 106.25
+                    },
+                    "uuid": "a19ef4ab-add9-4a22-a437-0b0d7d53248e"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segmento en Edge.Cuts",
+                    "pos": {
+                        "x": 169.9,
+                        "y": 156.8
+                    },
+                    "uuid": "6e9bdb79-955e-4c32-894e-3e6e953c9245"
+                },
+                {
+                    "description": "Segmento de U18 en F.Silkscreen",
+                    "pos": {
+                        "x": 173.25,
+                        "y": 159.75
+                    },
+                    "uuid": "6961e49d-52e6-4472-b35b-0dc0b49389db"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segmento en Edge.Cuts",
+                    "pos": {
+                        "x": 169.9,
+                        "y": 26.5
+                    },
+                    "uuid": "446a3bcd-5286-4cf6-a564-e2d6d44cb092"
+                },
+                {
+                    "description": "Segmento de U18 en F.Silkscreen",
+                    "pos": {
+                        "x": 151.25,
+                        "y": 134.25
+                    },
+                    "uuid": "e2296ae1-8dec-4d42-a6c0-a75e53152371"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segmento en Edge.Cuts",
+                    "pos": {
+                        "x": 169.9,
+                        "y": 26.5
+                    },
+                    "uuid": "446a3bcd-5286-4cf6-a564-e2d6d44cb092"
+                },
+                {
+                    "description": "Segmento de U20 en F.Silkscreen",
+                    "pos": {
+                        "x": 172.75,
+                        "y": 103.5
+                    },
+                    "uuid": "89bf7462-f781-4150-ac81-d2a75cf85104"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segmento en Edge.Cuts",
+                    "pos": {
+                        "x": 169.9,
+                        "y": 26.5
+                    },
+                    "uuid": "446a3bcd-5286-4cf6-a564-e2d6d44cb092"
+                },
+                {
+                    "description": "Segmento de U20 en F.Silkscreen",
+                    "pos": {
+                        "x": 150.75,
+                        "y": 78.0
+                    },
+                    "uuid": "6eb39c26-2b82-4bb4-aba3-3a643e44f7c0"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segmento en Edge.Cuts",
+                    "pos": {
+                        "x": 169.9,
+                        "y": 26.5
+                    },
+                    "uuid": "446a3bcd-5286-4cf6-a564-e2d6d44cb092"
+                },
+                {
+                    "description": "Segmento de U21 en F.Silkscreen",
+                    "pos": {
+                        "x": 172.5,
+                        "y": 75.5
+                    },
+                    "uuid": "0a324696-43d7-4a94-a2ed-31a94a290ddd"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segmento en Edge.Cuts",
+                    "pos": {
+                        "x": 169.9,
+                        "y": 26.5
+                    },
+                    "uuid": "446a3bcd-5286-4cf6-a564-e2d6d44cb092"
+                },
+                {
+                    "description": "Segmento de U21 en F.Silkscreen",
+                    "pos": {
+                        "x": 150.5,
+                        "y": 50.0
+                    },
+                    "uuid": "47a7013a-eba7-42d3-af7b-2e42e4c8674f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segmento en Edge.Cuts",
+                    "pos": {
+                        "x": 169.9,
+                        "y": 26.5
+                    },
+                    "uuid": "446a3bcd-5286-4cf6-a564-e2d6d44cb092"
+                },
+                {
+                    "description": "Segmento de U22 en F.Silkscreen",
+                    "pos": {
+                        "x": 171.75,
+                        "y": 47.5
+                    },
+                    "uuid": "376814a2-81b5-43b1-85b3-f94137a84bab"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segmento en Edge.Cuts",
+                    "pos": {
+                        "x": 82.3,
+                        "y": 22.5
+                    },
+                    "uuid": "7b364c5c-44a8-4603-93aa-42fdf3702b04"
+                },
+                {
+                    "description": "Segmento de U22 en F.Silkscreen",
+                    "pos": {
+                        "x": 149.75,
+                        "y": 47.5
+                    },
+                    "uuid": "817ad9f9-5dd0-494e-9fb3-dca02a845778"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "La huella 'PinHeader_1x03_P2.54mm' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella J3",
+                    "pos": {
+                        "x": 46.75,
+                        "y": 155.0
+                    },
+                    "uuid": "cb38d23a-17c9-4b85-8294-f2ce65691731"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'PinHeader_1x03_P2.54mm' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella J2",
+                    "pos": {
+                        "x": 47.25,
+                        "y": 147.75
+                    },
+                    "uuid": "74ff6848-1dd9-44ab-ad3d-b29f4d4e9f41"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'CONN-TH_3P-P5.00_WJ500H-5.08-3P' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella P2",
+                    "pos": {
+                        "x": 49.25,
+                        "y": 133.0
+                    },
+                    "uuid": "227d89af-56fb-4b2d-acad-fd76663ce769"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'CONN-TH_2P-P5.00_WJ500V-5.08-2P' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella P1",
+                    "pos": {
+                        "x": 42.5,
+                        "y": 35.75
+                    },
+                    "uuid": "b7d71f9b-abde-4045-bcc1-ed0d45cd2a60"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'ESP32_DevKit_38P' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U17",
+                    "pos": {
+                        "x": 85.5,
+                        "y": 119.25
+                    },
+                    "uuid": "27d81912-70de-4490-87c4-6b8ec09faa57"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'INA219_Module' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U19",
+                    "pos": {
+                        "x": 162.25,
+                        "y": 119.0
+                    },
+                    "uuid": "b3b4f631-3013-4dd6-9ed2-42e483eb04cc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'INA219_Module' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U18",
+                    "pos": {
+                        "x": 162.25,
+                        "y": 147.0
+                    },
+                    "uuid": "63bdc2e6-6645-4281-a9a8-8c7d215a3e8b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'INA219_Module' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U20",
+                    "pos": {
+                        "x": 161.75,
+                        "y": 90.75
+                    },
+                    "uuid": "8efe3b6d-fa68-4d22-9945-a7859d41713e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'INA219_Module' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U21",
+                    "pos": {
+                        "x": 161.5,
+                        "y": 62.75
+                    },
+                    "uuid": "81dfe2a0-834e-4ef6-84b7-97d1cc10a837"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'MODULE_A4988_STEPPER_MOTOR_DRIVER_CARRIER' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U6",
+                    "pos": {
+                        "x": 118.75,
+                        "y": 136.25
+                    },
+                    "uuid": "fc116e3e-29ee-4a04-b813-7811fae780db"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'MODULE_A4988_STEPPER_MOTOR_DRIVER_CARRIER' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U3",
+                    "pos": {
+                        "x": 119.75,
+                        "y": 82.75
+                    },
+                    "uuid": "d1f4f5e8-8fdd-4b63-a448-f2216c3861c4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'MODULE_A4988_STEPPER_MOTOR_DRIVER_CARRIER' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U4",
+                    "pos": {
+                        "x": 119.5,
+                        "y": 52.5
+                    },
+                    "uuid": "d5911d8a-5c2a-4152-8418-ab8c4144bc0d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'MODULE_A4988_STEPPER_MOTOR_DRIVER_CARRIER' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U5",
+                    "pos": {
+                        "x": 119.0,
+                        "y": 112.0
+                    },
+                    "uuid": "4c341d39-ee77-4686-ae61-354861e455cb"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'CONN-TH_P5.00_KF128-5.0-2P' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U12",
+                    "pos": {
+                        "x": 42.25,
+                        "y": 89.0
+                    },
+                    "uuid": "ab50e262-06a1-4f4c-bfac-5fbeb02c180f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'CONN-TH_P5.00_KF128-5.0-2P' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U13",
+                    "pos": {
+                        "x": 42.25,
+                        "y": 116.0
+                    },
+                    "uuid": "8f1cdc92-cb0d-4bf6-a75a-7ec18c999dfa"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'R_Axial_L6.3mm_P10.16mm' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella R4",
+                    "pos": {
+                        "x": 64.25,
+                        "y": 91.0
+                    },
+                    "uuid": "e1b71eb3-3db4-45cf-a366-9127dbe778b0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'C_Disc_104_D5.0mm_P2.50mm' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella C27",
+                    "pos": {
+                        "x": 59.75,
+                        "y": 83.75
+                    },
+                    "uuid": "94c4be4a-b247-458c-81d5-e7e9b2b3da71"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'R_Axial_L6.3mm_P10.16mm' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella R5",
+                    "pos": {
+                        "x": 63.25,
+                        "y": 118.75
+                    },
+                    "uuid": "f565ba84-e7ae-4d0c-9477-de0127ec4a8e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'C_Disc_104_D5.0mm_P2.50mm' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella C28",
+                    "pos": {
+                        "x": 59.5,
+                        "y": 113.5
+                    },
+                    "uuid": "1b96dd30-1afc-45ce-95fe-39e8eeb6af44"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'CONN-TH_P5.00_KF128-5.0-2P' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U14",
+                    "pos": {
+                        "x": 42.5,
+                        "y": 73.25
+                    },
+                    "uuid": "609165b3-2a54-4ff1-a6d3-46728e5d0828"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'R_Axial_L6.3mm_P10.16mm' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella R6",
+                    "pos": {
+                        "x": 64.25,
+                        "y": 76.25
+                    },
+                    "uuid": "7aaf1b8d-eafd-41cd-993d-5f6f7088d3b7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'C_Disc_104_D5.0mm_P2.50mm' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella C31",
+                    "pos": {
+                        "x": 57.5,
+                        "y": 69.25
+                    },
+                    "uuid": "eae2c3e0-cbfd-4278-bf5d-5a79885da188"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'CONN-TH_P5.00_KF128-5.0-2P' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U16",
+                    "pos": {
+                        "x": 43.0,
+                        "y": 58.0
+                    },
+                    "uuid": "853a2989-2966-458f-8960-33e6ff2f1ae6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'CONN-TH_P5.00_KF128-5.0-2P' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U15",
+                    "pos": {
+                        "x": 42.5,
+                        "y": 101.75
+                    },
+                    "uuid": "798a3bc6-2644-467f-97c5-7e8ec41eeb71"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'R_Axial_L6.3mm_P10.16mm' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella R8",
+                    "pos": {
+                        "x": 64.25,
+                        "y": 62.75
+                    },
+                    "uuid": "2b9b6dad-b331-485f-a2ce-0fd679940061"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'C_Disc_104_D5.0mm_P2.50mm' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella C30",
+                    "pos": {
+                        "x": 57.75,
+                        "y": 54.25
+                    },
+                    "uuid": "f2d4bfc5-1546-48d8-b593-afa3e8dbe38e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'R_Axial_L6.3mm_P10.16mm' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella R7",
+                    "pos": {
+                        "x": 64.0,
+                        "y": 104.25
+                    },
+                    "uuid": "2a804574-6150-47b2-83ff-cfcdaec74d86"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'C_Disc_104_D5.0mm_P2.50mm' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella C29",
+                    "pos": {
+                        "x": 59.75,
+                        "y": 98.25
+                    },
+                    "uuid": "528bef8a-6198-489e-912c-b3e5ea7f2bdc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'INA219_Module' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U22",
+                    "pos": {
+                        "x": 160.75,
+                        "y": 34.75
+                    },
+                    "uuid": "c21062cf-bc20-4150-9b62-f9e5f85e0bcb"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'CAP-TH_BD6.3-P2.50-D1.0-FD' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella C13",
+                    "pos": {
+                        "x": 119.75,
+                        "y": 143.5
+                    },
+                    "uuid": "0d683e44-45f9-47e7-8d94-f03fba3617df"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'CAP-TH_BD6.3-P2.50-D1.0-FD' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella C26",
+                    "pos": {
+                        "x": 120.0,
+                        "y": 90.75
+                    },
+                    "uuid": "4bab4b02-2914-413c-915e-50a8c799f550"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'CAP-TH_BD6.3-P2.50-D1.0-FD' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella C24",
+                    "pos": {
+                        "x": 119.75,
+                        "y": 59.75
+                    },
+                    "uuid": "d30568cf-56fb-45a2-b864-8a8915a3710d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'CAP-TH_BD6.3-P2.50-D1.0-FD' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella C25",
+                    "pos": {
+                        "x": 119.25,
+                        "y": 119.25
+                    },
+                    "uuid": "d184c991-c9d0-471d-b9ad-fb5f4f8ef153"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'HDR-TH_4P-P2.54-V-M-1' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella H4",
+                    "pos": {
+                        "x": 136.75,
+                        "y": 135.75
+                    },
+                    "uuid": "d5e0937e-2841-4208-a336-9868bc70a9e4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'HDR-TH_4P-P2.54-V-M-1' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella H3",
+                    "pos": {
+                        "x": 136.25,
+                        "y": 112.25
+                    },
+                    "uuid": "69e5ce1f-85da-4d41-befa-6ec3e8f8f608"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'HDR-TH_4P-P2.54-V-M-1' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella H1",
+                    "pos": {
+                        "x": 136.0,
+                        "y": 82.0
+                    },
+                    "uuid": "4b57145d-07c7-4944-9bd7-fa658bccade1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'HDR-TH_4P-P2.54-V-M-1' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella H2",
+                    "pos": {
+                        "x": 135.5,
+                        "y": 50.5
+                    },
+                    "uuid": "ccbbb931-5dbc-4d8e-8168-1be342731eb1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'R_Axial_L6.3mm_P10.16mm' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella R9",
+                    "pos": {
+                        "x": 87.75,
+                        "y": 70.0
+                    },
+                    "uuid": "a6bef68e-ba55-413c-adab-82e8ce7922be"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'LED_D5.0mm_P2.54mm' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella D2",
+                    "pos": {
+                        "x": 100.25,
+                        "y": 62.75
+                    },
+                    "uuid": "4ad0473c-443b-4c0e-b81e-568c7ad606f0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'MP1584_buck_module' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella U2",
+                    "pos": {
+                        "x": 88.0,
+                        "y": 37.75
+                    },
+                    "uuid": "009694ef-bd8e-4001-b98b-67781ddcc186"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'DO-201_BD5.3-L9.5-P13.50-D1.4-RD' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella D1",
+                    "pos": {
+                        "x": 77.5,
+                        "y": 65.0
+                    },
+                    "uuid": "3a8aabfa-bd85-41fa-a83f-339052d7bfba"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'JP13_Puente_alambre' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella JP13",
+                    "pos": {
+                        "x": 148.75,
+                        "y": 29.5
+                    },
+                    "uuid": "276d994c-51a0-43bb-9031-0b88f7990c3a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'JP14_Puente_alambre' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella JP14",
+                    "pos": {
+                        "x": 70.12,
+                        "y": 111.13
+                    },
+                    "uuid": "7340ac4d-4392-4a11-bd07-c902d4cd5bbc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'JP2_Puente_alambre' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella JP2",
+                    "pos": {
+                        "x": 106.109,
+                        "y": 49.2882
+                    },
+                    "uuid": "ed67c8b1-1df0-469a-b3e5-f1f615dbf392"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'JP11_Puente_alambre' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella JP11",
+                    "pos": {
+                        "x": 106.109,
+                        "y": 85.15
+                    },
+                    "uuid": "8341f9b1-44ab-476a-a7c7-2d781b4e7101"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'JP7_Puente_alambre' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella JP7",
+                    "pos": {
+                        "x": 68.69,
+                        "y": 124.91
+                    },
+                    "uuid": "ae5bb018-59f2-4588-9b6c-ae739dbdf206"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'JP8_Puente_alambre' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella JP8",
+                    "pos": {
+                        "x": 153.19,
+                        "y": 105.02
+                    },
+                    "uuid": "8c06ce9f-1011-4db8-978c-0030ab279177"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'JP3_Puente_alambre' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella JP3",
+                    "pos": {
+                        "x": 113.41,
+                        "y": 100.34
+                    },
+                    "uuid": "6a8a4cb1-120c-4615-8060-06408a88907b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'JP4_Puente_alambre' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella JP4",
+                    "pos": {
+                        "x": 134.21,
+                        "y": 129.33
+                    },
+                    "uuid": "9bfa24a0-e204-4187-ae77-6ae132f8d0a6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'JP5_Puente_alambre' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella JP5",
+                    "pos": {
+                        "x": 71.68,
+                        "y": 86.04
+                    },
+                    "uuid": "4e93888b-d803-4e17-b46b-62615572bba1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'JP1_Puente_alambre' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella JP1",
+                    "pos": {
+                        "x": 52.31,
+                        "y": 82.14
+                    },
+                    "uuid": "1f5bc9ca-ed36-44ee-a88f-50b9d1dfee65"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'JP6_Puente_alambre' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella JP6",
+                    "pos": {
+                        "x": 103.92,
+                        "y": 147.66
+                    },
+                    "uuid": "c2d44ba2-aba1-45e7-bf93-98d7d6a1d02e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'JP9_Puente_alambre' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella JP9",
+                    "pos": {
+                        "x": 119.91,
+                        "y": 34.69
+                    },
+                    "uuid": "f196c702-913c-426f-829b-2eb293fb9f3a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'JP10_Puente_alambre' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella JP10",
+                    "pos": {
+                        "x": 120.43,
+                        "y": 41.19
+                    },
+                    "uuid": "5c1aa2c3-95c4-4ac5-9324-c38019a917f3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "La huella 'JP12_Puente_alambre' no coincide con la copia en la biblioteca 'ProtoFlow'",
+            "items": [
+                {
+                    "description": "Huella JP12",
+                    "pos": {
+                        "x": 150.25,
+                        "y": 128.5
+                    },
+                    "uuid": "9fa25d8f-b812-41d3-b987-387f478d8340"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segmento de U19 en F.Silkscreen",
+                    "pos": {
+                        "x": 173.25,
+                        "y": 131.75
+                    },
+                    "uuid": "28fcfdb5-f0b3-4f95-9ecf-891ac4e36350"
+                },
+                {
+                    "description": "Segmento de JP12 en F.Silkscreen",
+                    "pos": {
+                        "x": 150.25,
+                        "y": 128.5
+                    },
+                    "uuid": "c43db135-4bf0-451e-b16e-2f52e7dbd5fc"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segmento de U19 en F.Silkscreen",
+                    "pos": {
+                        "x": 151.25,
+                        "y": 131.75
+                    },
+                    "uuid": "0d1ab436-1523-4910-adfd-b573288ddf79"
+                },
+                {
+                    "description": "Campo de referencia de JP12",
+                    "pos": {
+                        "x": 150.25,
+                        "y": 126.8
+                    },
+                    "uuid": "dcc8ea19-5db4-4502-93fb-f6bc16aae01f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segmento de U19 en F.Silkscreen",
+                    "pos": {
+                        "x": 151.25,
+                        "y": 131.75
+                    },
+                    "uuid": "0d1ab436-1523-4910-adfd-b573288ddf79"
+                },
+                {
+                    "description": "Segmento de JP12 en F.Silkscreen",
+                    "pos": {
+                        "x": 150.25,
+                        "y": 128.5
+                    },
+                    "uuid": "c43db135-4bf0-451e-b16e-2f52e7dbd5fc"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Campo de referencia de JP8",
+                    "pos": {
+                        "x": 153.19,
+                        "y": 103.32
+                    },
+                    "uuid": "09d3786d-9401-4db7-9023-31d147788a93"
+                },
+                {
+                    "description": "Segmento de U20 en F.Silkscreen",
+                    "pos": {
+                        "x": 172.75,
+                        "y": 103.5
+                    },
+                    "uuid": "89bf7462-f781-4150-ac81-d2a75cf85104"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Texto de la huella de U19 ( VIN+ )",
+                    "pos": {
+                        "x": 156.35,
+                        "y": 122.81
+                    },
+                    "uuid": "240f4bc4-ba84-4654-a396-73704c15a3e2"
+                },
+                {
+                    "description": "Texto de la huella de U19 ( VIN- )",
+                    "pos": {
+                        "x": 156.35,
+                        "y": 125.35
+                    },
+                    "uuid": "b4f022e0-22ad-4ddc-92fc-95f3adda968c"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segmento de JP8 en F.Silkscreen",
+                    "pos": {
+                        "x": 149.42,
+                        "y": 118.54
+                    },
+                    "uuid": "407771ed-8a40-400c-b6e0-b0daeda0621a"
+                },
+                {
+                    "description": "Campo de referencia de JP12",
+                    "pos": {
+                        "x": 150.25,
+                        "y": 126.8
+                    },
+                    "uuid": "dcc8ea19-5db4-4502-93fb-f6bc16aae01f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Texto de la huella de U18 ( VIN- )",
+                    "pos": {
+                        "x": 156.35,
+                        "y": 153.35
+                    },
+                    "uuid": "2364fc91-a655-4527-bf84-4b38591bf2a1"
+                },
+                {
+                    "description": "Texto de la huella de U18 ( VIN+ )",
+                    "pos": {
+                        "x": 156.35,
+                        "y": 150.81
+                    },
+                    "uuid": "9fdd1153-a555-461f-b06f-124a2aae589a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Texto de la huella de U21 ( VIN- )",
+                    "pos": {
+                        "x": 155.6,
+                        "y": 69.1
+                    },
+                    "uuid": "5f75ed8c-a3ab-4f0e-977c-3db19205a133"
+                },
+                {
+                    "description": "Texto de la huella de U21 ( VIN+ )",
+                    "pos": {
+                        "x": 155.6,
+                        "y": 66.56
+                    },
+                    "uuid": "dfa65500-80b8-4ba7-ac81-2b022038551f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segmento de U22 en F.Silkscreen",
+                    "pos": {
+                        "x": 149.75,
+                        "y": 47.5
+                    },
+                    "uuid": "817ad9f9-5dd0-494e-9fb3-dca02a845778"
+                },
+                {
+                    "description": "Campo de referencia de JP13",
+                    "pos": {
+                        "x": 148.75,
+                        "y": 27.8
+                    },
+                    "uuid": "9f68bc83-639c-4df7-8573-3b8d0916e937"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Texto de la huella de U22 ( VIN- )",
+                    "pos": {
+                        "x": 154.85,
+                        "y": 41.1
+                    },
+                    "uuid": "1690489b-5cf9-404e-b1b7-6f0c6e6dff85"
+                },
+                {
+                    "description": "Texto de la huella de U22 ( VIN+ )",
+                    "pos": {
+                        "x": 154.85,
+                        "y": 38.56
+                    },
+                    "uuid": "764e8e05-3669-470a-be67-b8e92d5f5342"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Polígono de C26 en F.Silkscreen",
+                    "pos": {
+                        "x": 117.841,
+                        "y": 93.036
+                    },
+                    "uuid": "2e6b6af1-9295-4151-9057-e88cebceecd3"
+                },
+                {
+                    "description": "Segmento de U3 en F.Silkscreen",
+                    "pos": {
+                        "x": 127.37,
+                        "y": 92.91
+                    },
+                    "uuid": "a4d4c068-d2df-4b25-b2b2-6b0c71a438b2"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segmento de U3 en F.Silkscreen",
+                    "pos": {
+                        "x": 127.37,
+                        "y": 92.91
+                    },
+                    "uuid": "a4d4c068-d2df-4b25-b2b2-6b0c71a438b2"
+                },
+                {
+                    "description": "Círculo de C26 en F.Silkscreen",
+                    "pos": {
+                        "x": 120.0,
+                        "y": 90.75
+                    },
+                    "uuid": "ee1956d6-1441-4966-9027-b81d9beda432"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segmento de U3 en F.Silkscreen",
+                    "pos": {
+                        "x": 127.37,
+                        "y": 92.91
+                    },
+                    "uuid": "a4d4c068-d2df-4b25-b2b2-6b0c71a438b2"
+                },
+                {
+                    "description": "Segmento de C26 en F.Silkscreen",
+                    "pos": {
+                        "x": 121.27,
+                        "y": 92.78
+                    },
+                    "uuid": "d68ddb73-232d-46bd-8047-6bf2de29cf1b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segmento de U4 en F.Silkscreen",
+                    "pos": {
+                        "x": 127.12,
+                        "y": 62.66
+                    },
+                    "uuid": "8c679d5d-d82f-4acc-8496-6b871d82d9ec"
+                },
+                {
+                    "description": "Campo de referencia de C24",
+                    "pos": {
+                        "x": 116.75,
+                        "y": 63.25
+                    },
+                    "uuid": "eab53378-c0c9-4d46-b64d-8fefc19db0e0"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Círculo de C24 en F.Silkscreen",
+                    "pos": {
+                        "x": 119.75,
+                        "y": 59.75
+                    },
+                    "uuid": "262cc9eb-78da-4682-8519-0eab230b2e6b"
+                },
+                {
+                    "description": "Segmento de U4 en F.Silkscreen",
+                    "pos": {
+                        "x": 127.12,
+                        "y": 62.66
+                    },
+                    "uuid": "8c679d5d-d82f-4acc-8496-6b871d82d9ec"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Campo de referencia de C13",
+                    "pos": {
+                        "x": 122.75,
+                        "y": 147.0
+                    },
+                    "uuid": "664c9d12-cf0d-4335-aea7-30a012bb5ca1"
+                },
+                {
+                    "description": "Segmento de U6 en F.Silkscreen",
+                    "pos": {
+                        "x": 126.37,
+                        "y": 146.41
+                    },
+                    "uuid": "ec76c261-230b-4392-bfd5-d6e81e718f68"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segmento de U6 en F.Silkscreen",
+                    "pos": {
+                        "x": 126.37,
+                        "y": 146.41
+                    },
+                    "uuid": "ec76c261-230b-4392-bfd5-d6e81e718f68"
+                },
+                {
+                    "description": "Círculo de C13 en F.Silkscreen",
+                    "pos": {
+                        "x": 119.75,
+                        "y": 143.5
+                    },
+                    "uuid": "f1ea501e-e358-4154-82bc-12e12c5cf965"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Campo de referencia de C25",
+                    "pos": {
+                        "x": 116.25,
+                        "y": 122.75
+                    },
+                    "uuid": "4e16e60b-7585-47c6-aa35-d62b90a87276"
+                },
+                {
+                    "description": "Segmento de U5 en F.Silkscreen",
+                    "pos": {
+                        "x": 126.62,
+                        "y": 122.16
+                    },
+                    "uuid": "d9e3ed88-799a-4c4b-9819-eaaa9988ad53"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segmento de U5 en F.Silkscreen",
+                    "pos": {
+                        "x": 126.62,
+                        "y": 122.16
+                    },
+                    "uuid": "d9e3ed88-799a-4c4b-9819-eaaa9988ad53"
+                },
+                {
+                    "description": "Círculo de C25 en F.Silkscreen",
+                    "pos": {
+                        "x": 119.25,
+                        "y": 119.25
+                    },
+                    "uuid": "f4ac60cd-5c1b-4bfc-ae7c-2f6e2a5e1402"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segmento de JP14 en F.Silkscreen",
+                    "pos": {
+                        "x": 70.12,
+                        "y": 111.13
+                    },
+                    "uuid": "18601440-bbec-4fda-9e01-3f75f48213a1"
+                },
+                {
+                    "description": "Campo de referencia de JP14",
+                    "pos": {
+                        "x": 70.12,
+                        "y": 109.43
+                    },
+                    "uuid": "690bd830-3005-4133-8401-650e1c761cb8"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Campo de referencia de JP14",
+                    "pos": {
+                        "x": 70.12,
+                        "y": 109.43
+                    },
+                    "uuid": "690bd830-3005-4133-8401-650e1c761cb8"
+                },
+                {
+                    "description": "Segmento de U17 en F.Silkscreen",
+                    "pos": {
+                        "x": 71.4,
+                        "y": 146.75
+                    },
+                    "uuid": "93d68fa6-a76f-42ae-af78-2a49558ededd"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Texto de la huella de U20 ( VIN+ )",
+                    "pos": {
+                        "x": 155.85,
+                        "y": 94.56
+                    },
+                    "uuid": "11791889-23cd-4e28-91b4-2dcc7e478305"
+                },
+                {
+                    "description": "Texto de la huella de U20 ( VIN- )",
+                    "pos": {
+                        "x": 155.85,
+                        "y": 97.1
+                    },
+                    "uuid": "295cdda2-0cbb-499e-b32c-6db7b64485b4"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segmento de JP4 en F.Silkscreen",
+                    "pos": {
+                        "x": 134.21,
+                        "y": 129.33
+                    },
+                    "uuid": "208d5b2b-08d8-4cf5-96a0-34cd5199e3c8"
+                },
+                {
+                    "description": "Campo de referencia de JP4",
+                    "pos": {
+                        "x": 134.21,
+                        "y": 127.63
+                    },
+                    "uuid": "e38658d6-7ac9-441a-bd31-5c1ef7aa5f42"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        }
+    ]
+}

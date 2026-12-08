@@ -1,6 +1,12 @@
-# Carpetas que no se suben (solo APP y FluidNC van al repositorio)
-/PCB-Kicad/
+# Carpetas que no se suben
 /SolidWorks/
+
+# KiCad: archivos locales y respaldos
+*.kicad_prl
+*-backups/
+_autosave-*
+*.lck
+fp-info-cache
 
 # FluidNC: salida de compilación de PlatformIO
 FluidNC/.pio/
