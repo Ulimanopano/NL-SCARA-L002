@@ -38,3 +38,6 @@ desktop.ini
 # Modelos 3D del brazo de How To Mechatronics: no se distribuyen
 # (ver software/scara-control-studio/assets/models/scara/parts/README.md)
 software/scara-control-studio/assets/models/scara/parts/*.stl
+
+# Carcasa: ensamble nativo de SolidWorks (pesado; los STEP/STL sí se suben)
+/hardware/enclosure/solidworks/
