@@ -8,16 +8,16 @@
 ![Single sided](https://img.shields.io/badge/copper-single%20sided-B87333)
 ![ESP32](https://img.shields.io/badge/MCU-ESP32%20DevKit%2038P-E7352C?logo=espressif&logoColor=white)
 ![Size](https://img.shields.io/badge/size-133%20%C3%97%20138%20mm-555)
-![Revision](https://img.shields.io/badge/revision-previous-lightgrey)
+![Status](https://img.shields.io/badge/status-tested%20with%20the%20arm-success)
 
 <img src="images/pcb_3d_perspectiva.png" alt="3D view of the board in perspective" width="760">
 
 </div>
 
-> [!IMPORTANT]
-> **This is the previous revision of the board.** A newer revision is being tested on real hardware
-> and will replace this one once it passes. Testing the board with FluidNC and confirming that the
-> board and the firmware configuration are compatible is **still pending**.
+> [!NOTE]
+> This board runs the [FluidNC](../../firmware/) firmware of this repo and has driven the real arm
+> (homing and machining jobs). Its official configuration is
+> [`firmware/config_pcb_1cara.yaml`](../../firmware/config_pcb_1cara.yaml).
 
 ---
 
@@ -29,7 +29,7 @@ firmware, and [SCARA Control Studio](../../software/) connects to it over USB or
 
 It is designed to be **made at home or in a small workshop**: every part is through-hole, the copper
 is on one side only (the bottom) with wide 1.55 mm tracks, and the crossings that don't fit are
-solved with **14 wire jumpers** on the top side.
+solved with **15 wire jumpers** on the top side.
 
 ```mermaid
 flowchart LR
@@ -71,7 +71,8 @@ flowchart LR
 | 5 | 100 nF ceramic capacitor | C27–C31 | Input filtering |
 | 6 | ¼ W axial resistor | R4–R9 | Pull-downs for the 5 inputs (R4–R8) and LED (R9) |
 | 2 | 1×3 pin header | J2, J3 | Laser connection (`L_S` signal; J3 goes through an INA219) |
-| 14 | Wire jumper | JP1–JP14 | Crossings on the top side |
+| 1 | Terminal block | J4 | 12 V output for fans |
+| 15 | Wire jumper | JP1–JP15 | Crossings on the top side |
 
 ## 🗺️ Schematic
 
@@ -83,7 +84,7 @@ The schematic is split into sheets. Click to open each one:
 | [Drivers and motors](images/esquematico/1_drivers_y_motores.svg) | `Motores_A4988.kicad_sch` | 4 × A4988 and motor outputs |
 | [Limit switches and E-stop](images/esquematico/2_finales_de_carrera_y_paro.svg) | `Entradas_y_paro.kicad_sch` | Inputs L1–L4 and E-stop (PE) |
 | [Current sensors](images/esquematico/3_sensores_de_corriente.svg) | `Sensores_INA219.kicad_sch` | 5 × INA219 on two I²C buses |
-| [Wire jumpers](images/esquematico/4_puentes_de_alambre.svg) | `Puentes_de_alambre.kicad_sch` | The 14 jumpers on the top side |
+| [Wire jumpers](images/esquematico/4_puentes_de_alambre.svg) | `Puentes_de_alambre.kicad_sch` | Jumpers on the top side (JP1–JP14) |
 
 The schematic labels are in Spanish.
 
@@ -122,10 +123,11 @@ anything else.
 A fresh DRC/ERC run with KiCad 10.0.7 on this revision found:
 
 - **Capacitors vs. drivers:** C13, C24, C25 and C26 (100 µF) sit inside the courtyard of the A4988
-  drivers, so they would be under the driver modules. This is the main physical issue.
-- **14 unconnected items:** each one matches a wire jumper. KiCad doesn't know the wire joins both
+  drivers, so they are under the driver modules. Mount the drivers on sockets.
+- **15 unconnected items:** each one matches a wire jumper. KiCad doesn't know the wire joins both
   pads, so these are expected.
-- **21 schematic parity warnings:** pins marked "no connect" in the schematic that have no net on
+- **23 schematic parity warnings:** J4 and JP15 are on the board but not in the schematic yet; the
+  other 21 are pins marked "no connect" in the schematic that have no net on
   the board (unused ESP32 pins and the INA219 screw terminals).
 - **Cosmetic warnings:** footprints that differ from the library copy, overlapping silkscreen, and
   INA219 silkscreen past the board edge.

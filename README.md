@@ -27,8 +27,9 @@ This repository brings together everything needed to drive a SCARA arm with a la
 | Folder | What it is |
 |---|---|
 | [`software/`](software/) | **SCARA Control Studio**, a desktop app (C++17 / Qt 6) to jog the arm, simulate it in 3D and turn images into laser G-code. |
-| [`firmware/`](firmware/) | **FluidNC** firmware for the ESP32, with the robot's configuration files and a desktop build that talks to a simulator over WebSocket. |
+| [`firmware/`](firmware/) | **FluidNC** firmware for the ESP32, with the robot's configuration file and a desktop build that talks to a simulator over WebSocket. |
 | [`hardware/pcb/`](hardware/pcb/) | **Control board** in KiCad 10: ESP32, four A4988 drivers, five INA219 current sensors, limit switches and E-stop. |
+| [`hardware/enclosure/`](hardware/enclosure/) | **3D-printable enclosure** for the board, with two fans and a NeoPixel status ring (README in Spanish). |
 | [`docs/`](docs/) | Images used by these READMEs. |
 
 ```mermaid
@@ -45,9 +46,9 @@ flowchart LR
 This is a work in progress. What works and what is still pending:
 
 - ✅ **App and simulator:** build and pass their automated tests.
-- 🧪 **New control board:** a newer revision of the board is **being tested on the real hardware right now** and will be committed once it passes. The board in [`hardware/pcb/`](hardware/pcb/) is the **previous revision**.
-- ⏳ **Board + FluidNC:** still **pending**. We have to flash FluidNC on the new board and confirm that the board and the firmware configuration are compatible (pin mapping, drivers, limit switches, E-stop, INA219 sensors and laser output).
-- ⏳ **Full arm:** the app has not been run against the physical arm yet. Calibration (steps per degree, axis directions, E-stop polarity) is still to be done. See [`software/README.md`](software/README.md#whats-missing).
+- ✅ **Control board + FluidNC:** the board in [`hardware/pcb/`](hardware/pcb/) runs the firmware in this repo and drives the arm. The official configuration is [`firmware/config_pcb_1cara.yaml`](firmware/config_pcb_1cara.yaml).
+- ✅ **Arm:** homing and machining jobs have been run on the real arm.
+- 🐞 **Known problem:** some jobs **stall part-way**. The cause on the real arm is not confirmed yet; see [what we know and the proposed fix](software/README.md#jobs-that-stall).
 
 ## 🖥️ The app
 

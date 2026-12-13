@@ -68,9 +68,8 @@ scara-control-studio/
   tests/             QtTest tests
   config/
     profiles/        Robot profile (scara_custom_v1.json)
-    fluidnc/         Copies of the firmware config.yaml files, one per board
+    fluidnc/         Copy of the official firmware/config_pcb_1cara.yaml
   assets/            Examples and parts.json (arm STL meshes not included, see below)
-Scara_directa.yaml   FluidNC config of the reference robot
 ```
 
 ## Build and test
@@ -109,35 +108,59 @@ SCARAControlApp.exe --size 1600x900 --seccion virtual --demo explorar-general-10
 
 ### Before using the physical robot
 
-The app and the simulator pass their tests, but **this version has not been tested on the physical
-robot**. The new control board is being tested on hardware, and its compatibility with FluidNC
-still has to be confirmed.
+Homing and machining jobs have been run on the real arm with the `SCARA_LASER_1cara` board and
+`firmware/config_pcb_1cara.yaml`. On a new build, check this first:
 
-1. **Steps per degree** (`steps_per_mm`): send a known jog (e.g. 10°) and measure. On the new board,
-   X 177.78 and Y 142.22 are calculated for 1/16 microstepping, not measured; Z 135 is not measured
-   either.
-2. **Direction of each axis:** check with small moves that J1+, J2+ and Z+ go towards their limit
-   switch. If one is reversed, fix it with `:low` on its `direction_pin`.
-3. **Sign of θ2:** the offset between the math angle and the physical angle is applied, but the
+1. **Steps per degree** (`steps_per_mm`): X 177.78 and Y 142.22 are calculated for 1/16
+   microstepping; send a known jog (e.g. 10°) and measure. Z is 400 (T8 screw).
+2. **Direction of each axis:** J1+, J2+ and Z+ must go towards their homing switch. If one is
+   reversed, add or remove `:low` on its `direction_pin`.
+3. **E-stop polarity** (`estop_pin`): released, `E` must not appear in `|Pn:`; pressed, it must, with
+   ALARM:13.
+4. **Sign of θ2:** the offset between the math angle and the physical angle is applied, but the
    elbow sign has not been checked in a non-extended pose.
-4. **E-stop polarity** (`estop_pin`, new board): released, `E` must not appear in `|Pn:`; pressed,
-   it must, with ALARM:13.
 5. **Slow test with a hand on the E-stop:** small jog, homing, "Go to" and a job with the laser off,
    in that order.
 
+In *Physical-virtual* the **"Láser conectado"** checkbox starts unchecked: jobs are sent without any
+laser command, so only the motors move. Check it only with the laser installed.
+
+### Jobs that stall
+
+Some jobs stall part-way on the real arm. The cause has **not been confirmed on the hardware**; this
+is what the code shows:
+
+- **Overflowing the ESP32 receive buffer is unlikely.** The app never has more than 127 bytes
+  waiting for an answer, and the firmware can hold more than that.
+- **Short stops in raster jobs with the laser on (found in the code).** Each power change is sent as
+  a separate `M4 S…` line. FluidNC empties its motion queue before running it, so the arm brakes at
+  every change of tone. *Proposed fix:* send the power inside the move (`G1 X… Y… F… S…`).
+- **Permanent stall if an `ok` is lost (possible).** The app waits for every `ok` with no timeout.
+  Each lost one takes space from the 127 bytes until nothing else is sent, and no error is shown.
+  *Proposed fix:* detect that FluidNC is `Idle` with lines still unanswered, then stop the job and
+  report it. Lines must not be resent blindly: the arm could repeat a move.
+
+To tell them apart, look at the state FluidNC reports when it stalls:
+
+| State | Meaning |
+|---|---|
+| `Idle`, and the job never ends | Communication: an `ok` or a line was lost |
+| `Run`, position changing in jerks | Motion queue running empty (power changes or slow link) |
+| `Run`, position changing but the arm still | Motor skipping steps: current, driver temperature or speed |
+| `Hold` or `Alarm` | Pause, limit switch or E-stop; the log shows which |
+
+Running the same job over USB instead of WiFi, and with the laser checkbox off, also narrows it down.
+
 ### Known limitations
 
-- **Laser sensor:** every job starts with `M6 T100`. With `interlock: true`, FluidNC requires the
+- **Laser sensor:** with the laser enabled, every job starts with `M6 T100`. With `interlock: true`, FluidNC requires the
   INA219 `tool` sensor to detect the laser; otherwise it raises ALARM:17 and no laser job runs on
   the real robot.
-- **Laser power:** the app sends `S` from 0 to 255 while `speed_map` goes from 0 to 1000, so the
-  app's maximum is about 25 % power.
 - **No encoders:** FluidNC reports the commanded position, not a measured one. If a motor skips
   steps nobody notices; only a new homing restores the reference.
 - **Approximate simulator:** it does not replicate FluidNC's planner (lookahead, junctions between
   segments); timings and paths in Simulation only are approximate.
 - **3D lag:** about 250 ms, due to the status report interval.
-- **`SCARA_LASER_1cara` board:** its firmware configuration has not been compiled or tested.
 - **Windows only:** the Qt path is hard-coded in `CMakeLists.txt`.
 
 ### To do in the code
