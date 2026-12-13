@@ -242,6 +242,12 @@ void DeterministicComm::cancelQueued() {
     m_lineQueue.clear();
 }
 
+int DeterministicComm::discardUnanswered() {
+    const int unanswered = m_inFlight.size();
+    clearQueue();
+    return unanswered;
+}
+
 void DeterministicComm::clearQueue() {
     m_lineQueue.clear();
     m_inFlight.clear();

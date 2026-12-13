@@ -74,12 +74,11 @@ QString GCodeExporter::generate_move_command(const ToolPathPoint& point,
     } else if (!point.is_cutting && prev_cutting) {
         // true→false: termina corte. M5 ANTES del G0 de reposicionamiento.
         cmd += "M5\n";
-    } else if (point.is_cutting && prev_cutting && point.laser_power != prev_power) {
-        // Corte continuo (mismo trazo) con cambio de potencia: el modo
-        // raster modula la potencia punto a punto sin apagar el láser.
-        // Se reemite M4 S{n} con la nueva potencia, sin M5 intermedio.
-        cmd += "M4 S" + QString::number(point.laser_power) + "\n";
     }
+    // Corte continuo (mismo trazo) con cambio de potencia: el modo raster modula
+    // la potencia punto a punto. La S va en la misma línea del G1: un "M4 S{n}"
+    // suelto hace que FluidNC vacíe el planificador y el brazo frena en cada cambio.
+    const bool power_change = point.is_cutting && prev_cutting && point.laser_power != prev_power;
 
     cmd += point.is_cutting ? "G1" : "G0";
     if (point.move_xy) {
@@ -92,6 +91,9 @@ QString GCodeExporter::generate_move_command(const ToolPathPoint& point,
     if (point.is_cutting) {
         // F = distancia articular por minuto; nunca puede redondear a cero
         cmd += " F" + format_number(std::max(point.feedrate, 0.1), 1);
+        if (power_change) {
+            cmd += " S" + QString::number(point.laser_power);
+        }
     }
 
     return cmd;

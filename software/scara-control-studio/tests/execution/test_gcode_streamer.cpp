@@ -14,7 +14,100 @@ private slots:
     void stopSendsResetButAbortDoesNot();
     void outOfLimitsJobIsRejectedWithoutSendingAnything();
     void loadingWhileRunningIsRejected();
+    void idleWithUnansweredLinesStopsTheJob();
+    void jobThatKeepsWorkingIsNotAStall();
+    void idleWhilePausedOrDwellingIsNotAStall();
+    void fewIdleReportsAreNotAStall();
 };
+
+namespace {
+void writeJob(QTemporaryFile& file, const QByteArray& gcode) {
+    QVERIFY(file.open());
+    file.write(gcode);
+    file.close();
+}
+void reportFor(FakeRobotBackend& robot, RobotState state, int count, int gap_ms = 20) {
+    for (int i = 0; i < count; ++i) {
+        robot.reportStatus(state, 0, 0, 0);
+        QTest::qWait(gap_ms);
+    }
+}
+}  // namespace
+
+// Se perdió un ok: FluidNC está quieto y la app esperaría para siempre
+void TestGCodeStreamer::idleWithUnansweredLinesStopsTheJob() {
+    QTemporaryFile file;
+    writeJob(file, "G1 X10 F500\nG1 Y10 F500\nG1 Z10 F500\n");
+    FakeRobotBackend robot;
+    GCodeStreamer streamer;
+    streamer.setRobotBackend(&robot);
+    streamer.setStallTimeout(100);
+    QVERIFY(streamer.loadFile(file.fileName()));
+    QSignalSpy errorSpy(&streamer, &GCodeStreamer::errorOccurred);
+    QVERIFY(streamer.start());
+    robot.acknowledge(0, CommandType::GCODE, true);
+
+    reportFor(robot, RobotState::IDLE, 15);
+
+    QVERIFY(!streamer.isRunning());
+    QCOMPARE(errorSpy.count(), 1);
+    QVERIFY2(errorSpy.first().first().toString().contains("1 de 3"),
+             qPrintable(errorSpy.first().first().toString()));
+    QCOMPARE(robot.discardCalls(), 1);       // el canal queda libre otra vez
+    QCOMPARE(robot.stopCalls(), 0);          // sin reset
+    QCOMPARE(robot.sentLines().size(), 3);   // nada se reenvía
+}
+
+void TestGCodeStreamer::jobThatKeepsWorkingIsNotAStall() {
+    QTemporaryFile file;
+    writeJob(file, "G1 X10 F500\nG1 Y10 F500\nG1 Z10 F500\n");
+    FakeRobotBackend robot;
+    GCodeStreamer streamer;
+    streamer.setRobotBackend(&robot);
+    streamer.setStallTimeout(150);
+    QVERIFY(streamer.loadFile(file.fileName()));
+    QVERIFY(streamer.start());
+
+    reportFor(robot, RobotState::RUN, 15);        // un movimiento largo, sin ok
+    QVERIFY(streamer.isRunning());
+    for (int id = 0; id < 2; ++id) {              // Idle, pero siguen llegando ok
+        reportFor(robot, RobotState::IDLE, 5, 5);
+        robot.acknowledge(id, CommandType::GCODE, true);
+    }
+    reportFor(robot, RobotState::IDLE, 2, 5);
+    QVERIFY(streamer.isRunning());
+    QCOMPARE(robot.discardCalls(), 0);
+}
+
+void TestGCodeStreamer::idleWhilePausedOrDwellingIsNotAStall() {
+    QTemporaryFile file;
+    writeJob(file, "G1 X10 F500\nG4 P1.5\nG1 Z10 F500\n");
+    FakeRobotBackend robot;
+    GCodeStreamer streamer;
+    streamer.setRobotBackend(&robot);
+    streamer.setStallTimeout(50);
+    QVERIFY(streamer.loadFile(file.fileName()));
+    QVERIFY(streamer.start());
+    reportFor(robot, RobotState::IDLE, 15);       // 0.3 s < 1.5 s de la pausa G4
+    QVERIFY(streamer.isRunning());
+    streamer.pause();
+    reportFor(robot, RobotState::IDLE, 15);
+    QVERIFY(streamer.isRunning());
+}
+
+// App congelada un rato: al volver hay reportes viejos en cola, no es un trabón
+void TestGCodeStreamer::fewIdleReportsAreNotAStall() {
+    QTemporaryFile file;
+    writeJob(file, "G1 X10 F500\n");
+    FakeRobotBackend robot;
+    GCodeStreamer streamer;
+    streamer.setRobotBackend(&robot);
+    streamer.setStallTimeout(50);
+    QVERIFY(streamer.loadFile(file.fileName()));
+    QVERIFY(streamer.start());
+    reportFor(robot, RobotState::IDLE, 2, 200);
+    QVERIFY(streamer.isRunning());
+}
 
 void TestGCodeStreamer::jobOfNLinesEmitsNProgressEventsAndCompletes() {
     QTemporaryFile file;

@@ -1,7 +1,9 @@
 #include "gcode_streamer.h"
 #include "../../robot/robot_backend.h"
 #include "../../control/safety/gcode_validator.h"
+#include <QRegularExpression>
 #include <QTextStream>
+#include <algorithm>
 #include <QDebug>
 
 GCodeStreamer::GCodeStreamer(QObject* parent)
@@ -73,11 +75,25 @@ bool GCodeStreamer::start() {
     m_paused = false;
     m_currentLine = 0;
     m_pendingIds.clear();
+    m_idleReports = 0;
+
+    // Durante un G4 FluidNC puede reportar Idle sin responder: no es un trabón
+    static const QRegularExpression dwell(R"(G0*4(?![\d.]).*?P\s*(\d*\.?\d+))",
+                                          QRegularExpression::CaseInsensitiveOption);
+    m_longestDwellMs = 0;
+    for (const QString& line : m_lines) {
+        const auto match = dwell.match(line);
+        if (match.hasMatch()) {
+            m_longestDwellMs = std::max(m_longestDwellMs, int(match.captured(1).toDouble() * 1000.0));
+        }
+    }
 
     connect(m_robot, &RobotBackend::lineAcknowledged,
             this, &GCodeStreamer::onLineAcknowledged);
     connect(m_robot, &RobotBackend::commStateChanged,
             this, &GCodeStreamer::onRobotCommStateChanged);
+    connect(m_robot, &RobotBackend::robotStateChanged,
+            this, &GCodeStreamer::onRobotStateReported);
 
     emit started();
     qDebug() << "[GCodeStreamer] Started, enqueuing" << m_totalLines << "lines...";
@@ -168,6 +184,8 @@ void GCodeStreamer::reset() {
                    this, &GCodeStreamer::onLineAcknowledged);
         disconnect(m_robot, &RobotBackend::commStateChanged,
                    this, &GCodeStreamer::onRobotCommStateChanged);
+        disconnect(m_robot, &RobotBackend::robotStateChanged,
+                   this, &GCodeStreamer::onRobotStateReported);
     }
     m_running = false;
     m_paused = false;
@@ -187,6 +205,7 @@ void GCodeStreamer::onLineAcknowledged(int id, CommandType type, bool success) {
         return; // no es una línea de este job (p.ej. comando manual desde la terminal)
     }
     m_pendingIds.remove(id);
+    m_idleReports = 0;   // hay respuesta: no está trabado
 
     if (!success) {
         // Sin reset: el error: puede venir de una alarma que aún no se reporta
@@ -211,4 +230,26 @@ void GCodeStreamer::onRobotCommStateChanged(CommState state) {
     if (m_running && state != CommState::CONNECTED) {
         abort("Se perdió la conexión con el robot durante la ejecución del G-code");
     }
+}
+
+void GCodeStreamer::onRobotStateReported(RobotState state) {
+    if (!m_running || m_paused || state != RobotState::IDLE || m_pendingIds.isEmpty()) {
+        m_idleReports = 0;
+        return;
+    }
+    if (m_idleReports++ == 0) m_idleSince.start();
+    if (m_idleReports < kStallMinReports ||
+        m_idleSince.elapsed() < m_stallTimeoutMs + m_longestDwellMs) {
+        return;
+    }
+
+    // FluidNC está quieto y ya no va a responder: se perdió un ok o una línea.
+    // No se reenvía nada (el brazo podría repetir un movimiento); solo se libera
+    // el canal para poder mandar comandos otra vez.
+    const int unanswered = m_robot->discardUnanswered();
+    abort(QString("Trabajo trabado: el robot está quieto (Idle) y FluidNC no respondió "
+                  "%1 líneas ya enviadas. Se confirmaron %2 de %3 líneas. Se perdió "
+                  "comunicación (USB o WiFi): el trabajo quedó incompleto y se canceló. "
+                  "Revisa la pieza antes de repetirlo.")
+              .arg(unanswered).arg(m_currentLine).arg(m_totalLines));
 }

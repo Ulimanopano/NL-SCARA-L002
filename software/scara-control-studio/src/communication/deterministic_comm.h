@@ -45,6 +45,9 @@ public:
     // Descarta las líneas que aún no se enviaron, SIN mandar nada a FluidNC.
     // Las que ya están en el búfer de FluidNC siguen contando hasta su ok/error.
     void cancelQueued();
+    // Olvida todo, también lo enviado sin respuesta (se perdió su ok), SIN mandar
+    // nada. Devuelve cuántas líneas enviadas quedaron sin respuesta.
+    int discardUnanswered();
     int queuedCount() const { return m_lineQueue.size(); }
 
     // Acceso a eventos

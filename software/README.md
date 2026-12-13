@@ -127,24 +127,24 @@ laser command, so only the motors move. Check it only with the laser installed.
 
 ### Jobs that stall
 
-Some jobs stall part-way on the real arm. The cause has **not been confirmed on the hardware**; this
-is what the code shows:
+Some jobs stalled part-way on the real arm. Two causes were found in the code and fixed; the fixes
+pass the automated tests but are **still to be confirmed on the real arm**:
 
-- **Overflowing the ESP32 receive buffer is unlikely.** The app never has more than 127 bytes
-  waiting for an answer, and the firmware can hold more than that.
-- **Short stops in raster jobs with the laser on (found in the code).** Each power change is sent as
-  a separate `M4 S…` line. FluidNC empties its motion queue before running it, so the arm brakes at
-  every change of tone. *Proposed fix:* send the power inside the move (`G1 X… Y… F… S…`).
-- **Permanent stall if an `ok` is lost (possible).** The app waits for every `ok` with no timeout.
-  Each lost one takes space from the 127 bytes until nothing else is sent, and no error is shown.
-  *Proposed fix:* detect that FluidNC is `Idle` with lines still unanswered, then stop the job and
-  report it. Lines must not be resent blindly: the arm could repeat a move.
+- **Short stops in raster jobs with the laser on.** Each power change was sent as a separate
+  `M4 S…` line, and FluidNC empties its motion queue before running it, so the arm braked at every
+  change of tone. The power now travels inside the move (`G1 X… Y… F… S…`).
+- **Permanent stall when an `ok` is lost.** The app waited for it forever. Now, if FluidNC reports
+  `Idle` for 5 s with lines still unanswered, the app cancels the job and says how far it got.
+  Nothing is resent: the arm could repeat a move. This does not prevent the loss itself.
+
+Overflowing the ESP32 receive buffer is unlikely: the app never has more than 127 bytes waiting for
+an answer, and the firmware can hold more than that.
 
 To tell them apart, look at the state FluidNC reports when it stalls:
 
 | State | Meaning |
 |---|---|
-| `Idle`, and the job never ends | Communication: an `ok` or a line was lost |
+| `Idle`, then the app cancels the job ("Trabajo trabado") | Communication: an `ok` or a line was lost |
 | `Run`, position changing in jerks | Motion queue running empty (power changes or slow link) |
 | `Run`, position changing but the arm still | Motor skipping steps: current, driver temperature or speed |
 | `Hold` or `Alarm` | Pause, limit switch or E-stop; the log shows which |

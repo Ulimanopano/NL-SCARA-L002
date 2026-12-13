@@ -23,7 +23,30 @@ private slots:
     void alarmCancelsQueuedLinesWithoutReset();
     void feedbackMessagesAreForwarded();
     void bannerMeansControllerRestarted();
+    void discardUnansweredFreesTheWindow();
 };
+
+// Si se perdió un ok, las líneas sin respuesta ocupan la ventana para siempre
+void TestDeterministicComm::discardUnansweredFreesTheWindow() {
+    FakeFluidNCTransport transport;
+    DeterministicComm comm(nullptr, &transport);
+    QVERIFY(comm.connect("FAKE", 115200));
+    for (int i = 0; i < 40; ++i) {
+        comm.enqueueCommand(QString("G1 X%1 Y%1 Z%1 F500").arg(i), CommandType::GCODE);
+    }
+    QVERIFY(comm.queuedCount() > 0);
+    const int sent = 40 - comm.queuedCount();
+    const int rawBefore = transport.sentRaw().size();
+
+    QCOMPARE(comm.discardUnanswered(), sent);
+    QCOMPARE(comm.queuedCount(), 0);
+    QCOMPARE(transport.sentRaw().size(), rawBefore);   // no manda nada
+
+    const QString longLine = "G1 X100.000 Y100.000 Z100.000 F1000.0 (" + QString(60, 'x') + ")";
+    comm.enqueueCommand(longLine, CommandType::GCODE);
+    QCOMPARE(comm.queuedCount(), 0);                   // la ventana está libre
+    QCOMPARE(transport.sentRaw().last(), longLine + "\n");
+}
 
 // ALARM:n vacía lo que no salió y NO manda Ctrl-X
 void TestDeterministicComm::alarmCancelsQueuedLinesWithoutReset() {

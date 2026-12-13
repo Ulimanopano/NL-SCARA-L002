@@ -52,6 +52,11 @@ public:
     // Descarta lo que aún no salió hacia el robot, SIN enviarle nada (ni reset)
     virtual void cancelQueued() {}
 
+    // Además olvida las líneas ya enviadas que no tuvieron respuesta, SIN enviar
+    // nada. Solo con el robot quieto (Idle) y sin ok pendientes de llegar.
+    // Devuelve cuántas líneas enviadas se olvidaron.
+    virtual int discardUnanswered() { return 0; }
+
 signals:
     void commStateChanged(CommState state);
     void robotStateChanged(RobotState state);

@@ -150,6 +150,10 @@ void FluidBackend::cancelQueued() {
     m_comm->cancelQueued();
 }
 
+int FluidBackend::discardUnanswered() {
+    return m_comm->discardUnanswered();
+}
+
 void FluidBackend::onCommStateChanged(CommState state) {
     emit commStateChanged(state);
 }

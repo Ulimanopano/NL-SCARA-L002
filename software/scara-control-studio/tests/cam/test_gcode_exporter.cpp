@@ -22,7 +22,7 @@ class TestGCodeExporter : public QObject {
 
 private slots:
     void constantPowerWithinCutEmitsSinglePowerCommand();
-    void powerChangeWithinCutReemitsM4WithoutTurningLaserOff();
+    void powerChangeWithinCutTravelsInsideTheMove();
     void generatedJobPassesTheValidator();
     void headerSelectsLaserToolWithLaserOff();
     void plannedJobKeepsHeightWhileApproachingAndEndsRetracted();
@@ -41,7 +41,7 @@ void TestGCodeExporter::constantPowerWithinCutEmitsSinglePowerCommand() {
     QCOMPARE(gcode.count("M5"), 2); // header + footer únicamente: el láser no se apaga entre puntos
 }
 
-void TestGCodeExporter::powerChangeWithinCutReemitsM4WithoutTurningLaserOff() {
+void TestGCodeExporter::powerChangeWithinCutTravelsInsideTheMove() {
     ToolPath toolpath;
     toolpath.add_point(makePoint(10, 20, 3, 800, true, 100));
     toolpath.add_point(makePoint(15, 20, 3, 800, true, 200)); // cambia la potencia, sigue cortando
@@ -51,7 +51,11 @@ void TestGCodeExporter::powerChangeWithinCutReemitsM4WithoutTurningLaserOff() {
     QString gcode = exporter.generate_gcode(toolpath, GCodeConfig());
 
     QCOMPARE(gcode.count("M4 S100"), 1);
-    QCOMPARE(gcode.count("M4 S200"), 1);
+    // Un "M4 S200" suelto haría que FluidNC vaciara el planificador y el brazo
+    // frenara en cada cambio de tono: la potencia va en la misma línea del G1
+    QCOMPARE(gcode.count("M4"), 1);
+    QVERIFY2(gcode.contains("G1 X15.000 Y20.000 Z3.000 F800.0 S200\n"), qPrintable(gcode));
+    QVERIFY2(gcode.contains("G1 X20.000 Y20.000 Z3.000 F800.0\n"), qPrintable(gcode));
     QCOMPARE(gcode.count("M5"), 2); // header + footer: el láser nunca se apaga entre puntos de corte
 }
 

@@ -60,6 +60,7 @@ public:
     bool resume() override;
     bool stop() override;
     void cancelQueued() override;
+    int discardUnanswered() override;
 
     // Destino del robot físico. Con transporte fijo no hacen nada.
     void setSerialPort(const QString& port, int baudRate = 115200) override;

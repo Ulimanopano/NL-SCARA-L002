@@ -114,7 +114,7 @@ CamPanel::CamPanel(QWidget* parent)
     power_spin_->setValue(10);   // bajo para las primeras pruebas
     power_spin_->setSuffix(" %");
     power_spin_->setToolTip("Potencia máxima del láser en el trabajo.\n"
-                            "Se envía como M4 S (0 a 1000 = 0 a 100 %).\n"
+                            "Se envía como S (0 a 1000 = 0 a 100 %).\n"
                             "En raster, los tonos claros usan menos que este máximo.");
     mode_form_->addRow("Potencia del láser:", power_spin_);
     layout->addWidget(mode_group_);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QSet>
 #include <QStringList>
@@ -41,6 +42,9 @@ public:
 
     void setRobotBackend(RobotBackend* backend) { m_robot = backend; }
     void setLimits(const SafetyLimits& limits) { m_limits = limits; }
+    // Tiempo en Idle sin ningún ok, con líneas sin responder, para dar el
+    // trabajo por trabado (se le suma la pausa G4 más larga del trabajo).
+    void setStallTimeout(int ms) { m_stallTimeoutMs = ms; }
 
 signals:
     void started();
@@ -54,6 +58,8 @@ signals:
 private slots:
     void onLineAcknowledged(int id, CommandType type, bool success);
     void onRobotCommStateChanged(CommState state);
+    // Llega con cada reporte de estado (cada 250 ms)
+    void onRobotStateReported(RobotState state);
 
 private:
     void parseFile();
@@ -70,4 +76,13 @@ private:
 
     RobotBackend* m_robot;
     SafetyLimits m_limits;
+
+    // Detección de trabajo trabado: FluidNC en Idle con líneas sin responder.
+    // Además del tiempo se piden varios reportes: si la app se congela, al
+    // volver puede leer uno o dos reportes viejos antes que los ok.
+    static constexpr int kStallMinReports = 5;
+    int m_stallTimeoutMs = 5000;
+    int m_longestDwellMs = 0;
+    int m_idleReports = 0;
+    QElapsedTimer m_idleSince;
 };

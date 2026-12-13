@@ -50,6 +50,7 @@ public:
     bool resume() override { m_resumeCalls++; return true; }
     bool stop() override { m_stopCalls++; return true; }
     void cancelQueued() override { m_cancelQueuedCalls++; }
+    int discardUnanswered() override { m_discardCalls++; return 4; }
 
     QStringList sentLines() const { return m_sentLines; }
     QStringList sentCommands() const { return m_sentCommands; }
@@ -59,6 +60,7 @@ public:
     int resumeCalls() const { return m_resumeCalls; }
     int connectCalls() const { return m_connectCalls; }
     int cancelQueuedCalls() const { return m_cancelQueuedCalls; }
+    int discardCalls() const { return m_discardCalls; }
 
     // Como un "ALARM:n", un "[MSG:...]" o el saludo de arranque de FluidNC
     void raiseAlarm(int code) { emit alarmRaised(code); }
@@ -96,6 +98,7 @@ private:
     int m_resumeCalls = 0;
     int m_connectCalls = 0;
     int m_cancelQueuedCalls = 0;
+    int m_discardCalls = 0;
     QStringList m_sentLines;
     QStringList m_sentCommands;
     QStringList m_sentRealtime;

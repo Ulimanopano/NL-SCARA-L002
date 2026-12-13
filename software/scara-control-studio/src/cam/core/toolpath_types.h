@@ -9,7 +9,7 @@ struct ToolPathPoint {
     double theta2 = 0.0;  // Joint 2 angle (degrees)
     double feedrate = 1000.0;
     bool is_cutting = true;
-    int laser_power = 0;  // Potencia del láser; el exportador emite M4 S{n} (S de FluidNC: 0-1000)
+    int laser_power = 0;  // Potencia del láser; el exportador emite M4 S{n} o G1 ... S{n} (S de FluidNC: 0-1000)
     bool move_xy = true;  // false: la línea no lleva X/Y (movimiento solo en Z)
     bool move_z = true;   // false: la línea no lleva Z (conserva la altura)
 

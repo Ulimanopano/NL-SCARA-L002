@@ -48,7 +48,7 @@ This is a work in progress. What works and what is still pending:
 - ✅ **App and simulator:** build and pass their automated tests.
 - ✅ **Control board + FluidNC:** the board in [`hardware/pcb/`](hardware/pcb/) runs the firmware in this repo and drives the arm. The official configuration is [`firmware/config_pcb_1cara.yaml`](firmware/config_pcb_1cara.yaml).
 - ✅ **Arm:** homing and machining jobs have been run on the real arm.
-- 🐞 **Known problem:** some jobs **stall part-way**. The cause on the real arm is not confirmed yet; see [what we know and the proposed fix](software/README.md#jobs-that-stall).
+- 🐞 **Known problem:** some jobs **stalled part-way**. Two causes are fixed in the app, still to be confirmed on the real arm; see [the details](software/README.md#jobs-that-stall).
 
 ## 🖥️ The app
 
@@ -114,7 +114,7 @@ All credit for the mechanical design goes to How To Mechatronics. **The arm's 3D
 
 ## 🗺️ Roadmap
 
-1. Find and fix the cause of the [jobs that stall](software/README.md#jobs-that-stall).
+1. Confirm on the real arm the fix for the [jobs that stall](software/README.md#jobs-that-stall).
 2. Finish calibrating the arm (steps per degree).
 3. **Design our own arm from scratch.** The How To Mechatronics arm is only our test platform. Once our own robot is ready, its design will be published in this repository.
 

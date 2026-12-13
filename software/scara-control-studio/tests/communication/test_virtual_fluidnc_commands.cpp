@@ -53,6 +53,20 @@ private slots:
         QCOMPARE(h.sim->machinePosition()[2], 10.0);
     }
 
+    void powerInsideAMoveDoesNotWaitForTheBuffer() {
+        // GCode.cpp:1674-1716: S en un G1 con ejes entra al planificador; un
+        // "M4 S" suelto espera a que el brazo se detenga
+        SimHarness h;
+        h.send("M6 T100\n");
+        h.advance(100, 10);
+        h.send("M4 S100\n");
+        h.advance(100, 10);
+        h.send("G1 X20 F600\n");
+        QCOMPARE(h.sim->state(), VirtualFluidNC::State::Cycle);
+        QCOMPARE(h.send("G1 X21 F600 S200\n"), QStringList{"ok"});
+        QVERIFY(h.send("M4 S300\n").isEmpty());
+    }
+
     void g1UsesTheFeedRate() {
         SimHarness h;
         h.send("G1 X60 F300\n");
