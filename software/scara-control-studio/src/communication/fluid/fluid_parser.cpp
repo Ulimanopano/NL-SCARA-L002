@@ -1,4 +1,5 @@
 #include "fluid_parser.h"
+#include <limits>
 #include "fluid_protocol.h"
 #include <QStringList>
 
@@ -51,6 +52,33 @@ bool FluidParser::parsePosition(const QString& posStr, double& x, double& y, dou
         x = coords[0].toDouble();
         y = coords[1].toDouble();
         z = coords[2].toDouble();
+        return true;
+    }
+    return false;
+}
+bool FluidParser::parseMotorCurrents(const QString& report, QList<double>& amps) {
+    return parseSensorList(report, "Imot:", amps);
+}
+
+bool FluidParser::parseMotorVoltages(const QString& report, QList<double>& volts) {
+    return parseSensorList(report, "Vmot:", volts);
+}
+
+bool FluidParser::parseSensorList(const QString& report, const QString& name, QList<double>& amps) {
+    QString body = report.trimmed();
+    if (body.startsWith('<')) body.remove(0, 1);
+    if (body.endsWith('>')) body.chop(1);
+    for (const QString& field : body.split('|')) {
+        if (!field.startsWith(name)) continue;
+        amps.clear();
+        QStringList values = field.mid(name.size()).split(',');
+        // FluidNC siempre manda los 5 lugares: se recortan los vacíos del final
+        while (!values.isEmpty() && values.last().trimmed().isEmpty()) values.removeLast();
+        for (const QString& value : values) {
+            bool ok = false;
+            const double a = value.trimmed().toDouble(&ok);
+            amps.append(ok ? a : std::numeric_limits<double>::quiet_NaN());
+        }
         return true;
     }
     return false;

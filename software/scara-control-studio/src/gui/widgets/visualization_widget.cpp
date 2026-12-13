@@ -24,6 +24,11 @@ VisualizationWidget::VisualizationWidget(Visualizer3D* visualizer_3d,
 
     // CAM: controles (con scroll) a la izquierda y vista previa a la derecha
     cam_panel_ = new CamPanel();
+    if (session_) {
+        // Z de corte: la del perfil, dentro del recorrido de Z
+        const scara::RobotSpec& spec = session_->spec();
+        cam_panel_->setWorkZ(spec.work_z_mm, spec.z.min, spec.z.max);
+    }
     auto* cam_scroll = new FitScrollArea(cam_panel_);
 
     cam_preview_ = new CamPreviewWidget();

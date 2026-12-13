@@ -71,7 +71,7 @@ QHash<QString, QString> FluidConfig::flatten(const QString& yaml) {
 std::optional<FluidConfig> FluidConfig::parse(const QString& yaml, QString* error) {
     const auto kv = flatten(yaml);
     if (!kv.contains("axes")) {
-        if (error) *error = "config.yaml sin sección axes";
+        if (error) *error = "config de FluidNC sin sección axes";
         return std::nullopt;
     }
 

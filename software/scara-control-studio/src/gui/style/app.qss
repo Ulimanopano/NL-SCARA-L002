@@ -383,6 +383,24 @@ QLabel#positionAxis {
     font-weight: bold;
     padding-left: 10px;
 }
+QFrame#currentCard {
+    background: #262a31;
+    border: 1px solid #3a404a;
+    border-radius: 6px;
+}
+QLabel#currentStatus {
+    color: #9aa1ab;
+    font-size: 8pt;
+}
+QProgressBar#currentBar {
+    background: #1d2026;
+    border: 1px solid #3a404a;
+    border-radius: 3px;
+}
+QProgressBar#currentBar::chunk {
+    background: #ffb74d;
+    border-radius: 2px;
+}
 QLabel#positionValue {
     font-family: "Consolas", "Courier New", monospace;
     font-size: 11pt;

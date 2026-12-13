@@ -5,7 +5,7 @@
 #include "communication/virtual/sim_clock.h"
 
 namespace {
-// Igual que config.yaml: 1000 mm/min y 25 mm/s² en los tres ejes.
+// Igual que config_pcb_1cara.yaml: 1000 mm/min y 25 mm/s² en los tres ejes.
 FluidConfig scaraLike() {
     FluidConfig cfg;
     const char names[3] = {'X', 'Y', 'Z'};

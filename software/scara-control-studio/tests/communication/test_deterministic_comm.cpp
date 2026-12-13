@@ -1,4 +1,5 @@
 #include <QtTest/QtTest>
+#include <cmath>
 #include "../../src/communication/deterministic_comm.h"
 #include "../../src/communication/fluid/fluid_protocol.h"
 #include "../../src/communication/fluid/fluid_parser.h"
@@ -8,6 +9,8 @@ class TestDeterministicComm : public QObject {
     Q_OBJECT
 
 private slots:
+    void motorCurrentsAreParsed();
+    void motorCurrentsAreForwarded();
     void statusPollUsesNoNewline();
     void statusPollDoesNotAcknowledgeGCode();
     void acksArriveInFifoOrderById();
@@ -224,4 +227,50 @@ void TestDeterministicComm::transportCanBeSwappedBeforeConnect() {
 }
 
 QTEST_GUILESS_MAIN(TestDeterministicComm)
+void TestDeterministicComm::motorCurrentsAreParsed() {
+    // Formato real de la placa: X, Y, Z con lectura; tool (láser) sin responder
+    QList<double> amps;
+    QVERIFY(FluidParser::parseMotorCurrents(
+        "<Idle|MPos:0.000,0.000,0.000|FS:0,0|Imot:-0.18,0.51,1.2,,>", amps));
+    QCOMPARE(amps.size(), 3);
+    QCOMPARE(amps[0], -0.18);
+    QCOMPARE(amps[1], 0.51);
+    QCOMPARE(amps[2], 1.2);
+
+    // Un sensor sin lectura en medio queda como NaN
+    QVERIFY(FluidParser::parseMotorCurrents("<Idle|Imot:0.10,,0.30,0.05,>", amps));
+    QCOMPARE(amps.size(), 4);
+    QVERIFY(std::isnan(amps[1]));
+    QCOMPARE(amps[3], 0.05);
+
+    // Sin Imot (placa sin INA219 o report_status: false)
+    QVERIFY(!FluidParser::parseMotorCurrents("<Idle|MPos:0.000,0.000,0.000|FS:0,0>", amps));
+
+    QList<double> volts;
+    QVERIFY(FluidParser::parseMotorVoltages("<Idle|Imot:0.1,,,,|Vmot:12.05,11.98,,,>", volts));
+    QCOMPARE(volts, (QList<double>{12.05, 11.98}));
+}
+
+void TestDeterministicComm::motorCurrentsAreForwarded() {
+    FakeFluidNCTransport transport;
+    DeterministicComm comm(nullptr, &transport);
+    QVERIFY(comm.connect("FAKE", 115200));
+    QSignalSpy spy(comm.getEvents(), &CommEvents::motorCurrentsUpdated);
+
+    transport.emitFrame("<Idle|MPos:1.000,2.000,3.000|FS:0,0|Imot:0.20,0.40,0.60,,|Vmot:12.10,12.08,12.11,,>");
+    QCOMPARE(spy.size(), 1);
+    const auto amps = spy.at(0).at(0).value<QList<double>>();
+    QCOMPARE(amps, (QList<double>{0.20, 0.40, 0.60}));
+    const auto volts = spy.at(0).at(1).value<QList<double>>();
+    QCOMPARE(volts, (QList<double>{12.10, 12.08, 12.11}));
+
+    // Firmware viejo: Imot sin Vmot sigue funcionando
+    transport.emitFrame("<Idle|MPos:1.000,2.000,3.000|FS:0,0|Imot:0.20,,,,>");
+    QCOMPARE(spy.size(), 2);
+    QVERIFY(spy.at(1).at(1).value<QList<double>>().isEmpty());
+
+    transport.emitFrame("<Idle|MPos:1.000,2.000,3.000|FS:0,0>");
+    QCOMPARE(spy.size(), 2);   // sin Imot no se emite nada
+}
+
 #include "test_deterministic_comm.moc"

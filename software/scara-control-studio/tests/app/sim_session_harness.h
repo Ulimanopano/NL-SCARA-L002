@@ -24,7 +24,7 @@
 #include "motion/scara_kinematics.h"
 #include "robot/fluid_backend.h"
 
-// MPos sale de pasos enteros (System.cpp:43-48): X tiene 169.42 pasos/grado,
+// MPos sale de pasos enteros (System.cpp:43-48): X tiene 177.78 pasos/grado,
 // así que un destino puede quedar hasta medio paso (~0.003) del pedido.
 inline bool nearStep(double actual, double expected) {
     return std::abs(actual - expected) <= 0.006;

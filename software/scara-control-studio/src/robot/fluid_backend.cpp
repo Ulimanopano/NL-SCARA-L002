@@ -45,6 +45,8 @@ void FluidBackend::wireComm() {
             this, &FluidBackend::feedbackMessage);
     QObject::connect(m_comm->getEvents(), &CommEvents::controllerRestarted,
             this, &FluidBackend::controllerRestarted);
+    QObject::connect(m_comm->getEvents(), &CommEvents::motorCurrentsUpdated,
+            this, &FluidBackend::motorCurrentsUpdated);
 }
 
 FluidBackend::~FluidBackend() {

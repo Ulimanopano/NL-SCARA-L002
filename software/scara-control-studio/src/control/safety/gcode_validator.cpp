@@ -61,7 +61,7 @@ std::string GCodeValidator::checkLine(const std::string& line) const {
     if (code[0] == '$') return "los comandos '$' no se permiten dentro de un trabajo";
 
     // M6 (cambio de herramienta) solo con T100, el láser de ToolPWM
-    // (laser_tool_num: 100 en config.yaml). Un T1 (pinza) u otro T se rechaza.
+    // (laser_tool_num: 100 en config_pcb_1cara.yaml). Un T1 (pinza) u otro T se rechaza.
     bool tool_change = false;
     bool has_tool = false;
     double tool = 0.0;

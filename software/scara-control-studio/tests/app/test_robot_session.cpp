@@ -3,6 +3,7 @@
 #include <QtTest>
 #include <memory>
 #include "app/robot_session.h"
+#include "app/laser_filter.h"
 #include "cam/core/toolpath.h"
 #include "motion/path_planner.h"
 #include "motion/scara_kinematics.h"
@@ -384,6 +385,116 @@ private slots:
         connectHomed();
         QVERIFY(session_->executeGCode("G1 X100 Y200 Z50 F500"));
         QVERIFY(session_->isJobRunning());
+        session_->stopAll();
+    }
+
+    // ---------- Sin láser: pruebas de motores ----------
+
+    void laserFilterKeepsMotionAndRemovesLaser() {
+        int removed = 0;
+        const QString out = LaserFilter::strip(
+            "G21\nM5 ; laser off\nM6 T100 ; laser tool\nG0 X10 Y20\nM4 S200\n"
+            "G1 X11 Y21 F500 S150\n; comentario\nM3 S10\nM5\n", &removed);
+        QCOMPARE(removed, 7);   // T100, M6, M4, S200, S150, M3, S10
+        QCOMPARE(out, QString("G21\nM5 ; laser off\nG0 X10 Y20\nG1 X11 Y21 F500\n"
+                              "; comentario\nM5\n"));
+    }
+
+    void laserDisabledSendsNoLaserCommands() {
+        connectHomed();
+        session_->setLaserEnabled(false);
+        QVERIFY(session_->executeGCode(
+            "G21\nG90\nM5\nM6 T100\nG1 X100 Y200 Z50 F500\nM4 S100\nG1 X101 Y200 Z50\nM5\n"));
+        const QStringList sent = backend_->sentLines();
+        QVERIFY(!sent.isEmpty());
+        for (const QString& line : sent) {
+            QVERIFY2(!line.contains(QRegularExpression("\\b(M0?[346]|S\\d|T\\d)")),
+                     qPrintable(line));
+        }
+        session_->stopAll();
+    }
+
+    void jobLogSaysWhetherTheLaserGoes() {
+        connectHomed();
+        QSignalSpy logs(session_.get(), &RobotSession::logMessage);
+        session_->setLaserEnabled(false);
+        QVERIFY(session_->executeGCode("G21\nM6 T100\nM4 S100\nG1 X100 Y200 Z50 F500\nM5\n"));
+        QString all;
+        for (const auto& args : logs) all += args.at(0).toString() + "\n";
+        QVERIFY2(all.contains("Trabajo SIN láser"), qPrintable(all));
+        session_->stopAll();
+    }
+
+    void laserJobWarnsWhenTheLaserSensorSeesNoCurrent() {
+        connectHomed();
+        session_->setLaserEnabled(true);
+        // X, Y, Z y el INA del láser en 0.00 A: FluidNC rechazaría M6 T100
+        emit backend_->motorCurrentsUpdated({0.18, 0.51, 0.16, 0.00}, {12.1, 12.0, 12.1, 12.2});
+        QSignalSpy logs(session_.get(), &RobotSession::logMessage);
+        QVERIFY(session_->executeGCode("G21\nM6 T100\nM4 S100\nG1 X100 Y200 Z50 F500\nM5\n"));
+        QString all;
+        for (const auto& args : logs) all += args.at(0).toString() + "\n";
+        QVERIFY2(all.contains("Trabajo CON láser"), qPrintable(all));
+        QVERIFY2(all.contains("laser no detectado"), qPrintable(all));
+        session_->stopAll();
+
+        // Con el láser consumiendo (0.10 A) ya no hay aviso
+        emit backend_->motorCurrentsUpdated({0.18, 0.51, 0.16, 0.10}, {});
+        QSignalSpy logs2(session_.get(), &RobotSession::logMessage);
+        QTRY_VERIFY(!session_->isJobRunning());
+        backend_->reportStatus(RobotState::IDLE, 100.0, 200.0, 50.0);
+        if (session_->executeGCode("G21\nM6 T100\nM4 S100\nG1 X100 Y200 Z50 F500\nM5\n")) {
+            QString all2;
+            for (const auto& args : logs2) all2 += args.at(0).toString() + "\n";
+            QVERIFY2(!all2.contains("laser no detectado"), qPrintable(all2));
+            session_->stopAll();
+        }
+    }
+
+    // Trabajo CAM: cuadro de 10 mm, con la potencia en % y la Z de corte del panel
+    static Toolpath square(double power_percent, double work_z) {
+        Toolpath toolpath;
+        toolpath.contours.push_back(Contour(
+            {QPointF(-5, 195), QPointF(5, 195), QPointF(5, 205), QPointF(-5, 205)}, true));
+        toolpath.feedrate = 300.0;
+        toolpath.power_percent = power_percent;
+        toolpath.work_z = work_z;
+        return toolpath;
+    }
+
+    static QString lastProgram() {
+        QFile file("temp_gcode.ngc");
+        return file.open(QIODevice::ReadOnly | QIODevice::Text) ? QString::fromUtf8(file.readAll())
+                                                                 : QString();
+    }
+
+    void jobUsesThePowerPercentAndTheCutZ() {
+        connectHomed();
+        QSignalSpy why(session_.get(), &RobotSession::logMessage);
+        const bool started = session_->executeToolpath(square(50.0, 1.5));
+        QString all;
+        for (const auto& args : why) all += args.at(0).toString() + "\n";
+        QVERIFY2(started, qPrintable(all));
+        const QString program = lastProgram();
+        // 50 % = S500 (FluidNC: S1000 = 100 %), nunca más
+        QVERIFY2(program.contains("M4 S500"), qPrintable(program.left(400)));
+        QVERIFY(!program.contains(QRegularExpression("S(50[1-9]|5[1-9]\\d|[6-9]\\d\\d|\\d{4})")));
+        // Corta a Z 1.5 (antes iba fijo a work_z del perfil, 3)
+        QVERIFY2(program.contains(QRegularExpression("G1 [^\\n]*Z1\\.500")), qPrintable(program.left(600)));
+        session_->stopAll();
+    }
+
+    void cutZOutsideTheZTravelIsRejected() {
+        connectHomed();
+        QVERIFY(!session_->executeToolpath(square(10.0, -5.0)));
+        QVERIFY(backend_->sentLines().isEmpty());
+    }
+
+    void laserEnabledByDefaultKeepsLaserCommands() {
+        connectHomed();
+        QVERIFY(session_->laserEnabled());
+        QVERIFY(session_->executeGCode("G21\nM4 S100\nG1 X100 Y200 Z50 F500\n"));
+        QVERIFY(backend_->sentLines().join('\n').contains("M4 S100"));
         session_->stopAll();
     }
 

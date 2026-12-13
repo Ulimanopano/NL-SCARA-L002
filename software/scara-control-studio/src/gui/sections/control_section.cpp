@@ -14,6 +14,7 @@
 #include "../panels/jog_widget.h"
 #include "../panels/machine_widget.h"
 #include "../panels/position_card.h"
+#include "../panels/current_card.h"
 #include "../widgets/real_pose_follower.h"
 #include "../widgets/visualization_widget.h"
 #include "../../app/robot_session.h"
@@ -159,6 +160,10 @@ ControlSection::ControlSection(RobotSession* session, const scara::RobotSpec& sp
                 session_, &RobotSession::connectWifi);
         connect(connection, &ConnectionWidget::disconnectRequested,
                 session_, &RobotSession::disconnectRobot);
+        // Físico-virtual empieza sin láser (casilla desmarcada)
+        session_->setLaserEnabled(false);
+        connect(machine, &MachineWidget::laserEnabledChanged,
+                session_, &RobotSession::setLaserEnabled);
     }
 
     connect(machine, &MachineWidget::simSpeedChanged, this, &ControlSection::simSpeedChanged);
@@ -181,6 +186,8 @@ ControlSection::ControlSection(RobotSession* session, const scara::RobotSpec& sp
             session_, &RobotSession::jogCartesian);
 
     connect(session_, &RobotSession::positionChanged, this, &ControlSection::showPosition);
+    connect(session_, &RobotSession::motorCurrentsChanged,
+            control_panel_->currents(), &CurrentCard::setCurrents);
     connect(session_, &RobotSession::motionChanged, this, &ControlSection::showMotion);
     connect(session_, &RobotSession::connectionChanged, this, &ControlSection::showConnection);
     refresh();

@@ -1,4 +1,5 @@
 #pragma once
+#include <limits>
 #include "contour.h"
 #include <vector>
 #include <QPointF>
@@ -15,7 +16,14 @@ struct Toolpath {
     std::vector<Contour> contours;
     std::vector<QPointF> travel_moves;  // CAM SPACE: non-cutting moves in mm
     double feedrate = 1000.0;  // mm/min
-    double laser_power = 255.0;  // 0-255
+    double laser_power = 255.0;  // 0-255: intensidad relativa (el raster la varía por punto)
+
+    // Potencia máxima del trabajo en % de la del láser: 255 relativo = este %.
+    // FluidNC mapea S0..S1000 a 0..100 % (speed_map), así que S = % × 10.
+    // 25.5 % = el S255 de antes, para lo que no lo elige.
+    double power_percent = 25.5;
+    // Altura de corte (Z, mm). NaN = la del perfil (motion.work_z).
+    double work_z = std::numeric_limits<double>::quiet_NaN();
 
     Toolpath() = default;
 

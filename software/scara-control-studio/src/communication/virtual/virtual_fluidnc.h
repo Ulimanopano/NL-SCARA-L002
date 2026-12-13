@@ -78,7 +78,7 @@ public:
     /// se pierde todo lo pendiente y se envía el saludo de arranque.
     void powerCycle();
 
-    /// Otra placa (otro config.yaml): cambia la config y reinicia la placa.
+    /// Otra placa (otro YAML): cambia la config y reinicia la placa.
     void setConfig(const FluidConfig& config);
 
     /// PARO físico (control: estop_pin). Al pulsarlo: parada en seco y

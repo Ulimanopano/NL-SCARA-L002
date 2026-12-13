@@ -25,7 +25,7 @@ struct JointSpec {
 
 /**
  * Ficha única del robot. Los valores por defecto son los del robot real
- * (Scara_directa.yaml); el perfil JSON los sobreescribe.
+ * (config_pcb_1cara.yaml); el perfil JSON los sobreescribe.
  * Cinemática, límites, JOG y trayectorias leen de aquí.
  */
 struct RobotSpec {

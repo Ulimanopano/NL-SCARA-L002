@@ -39,30 +39,18 @@ private slots:
     }
 
     void mposComesFromWholeSteps() {
-        // X: 169.42 pasos/grado. X20 = lroundf(20 * 169.42) = 3388 pasos,
-        // MPos = 3388 / 169.42 = 19.99764 (System.cpp:43-48)
+        // X: 177.78 pasos/grado. X20 = lroundf(20 * 177.78) = 3556 pasos,
+        // MPos = 3556 / 177.78 = 20.00225 (System.cpp:43-48)
         SimHarness h;
-        h.send("G0 X20\n");
-        h.advance(10000, 100);
-        QCOMPARE(h.sim->machinePosition()[0], 3388 / 169.42);
-        QVERIFY(h.status().startsWith("<Idle|MPos:19.998,0.000,0.000|"));
-        // Y (150) y Z (135) caen justo en un paso
-        h.send("G0 Y10 Z10\n");
-        h.advance(10000, 100);
-        QCOMPARE(h.sim->machinePosition()[1], 10.0);
-        QCOMPARE(h.sim->machinePosition()[2], 10.0);
-    }
-
-    void stepsFollowTheChosenBoard() {
-        // Placa nueva: X con 177.78 pasos/grado -> X20 = 3556 pasos = 20.00225
-        SimHarness h;
-        const auto board = FluidConfig::load(QStringLiteral(APP_FLUID_CONFIG_DIR "/config_pcb_1cara.yaml"));
-        QVERIFY(board.has_value());
-        h.sim->setConfig(*board);
         h.send("G0 X20\n");
         h.advance(10000, 100);
         QCOMPARE(h.sim->machinePosition()[0], 3556 / 177.78);
-        QVERIFY(h.status().contains("|MPos:20.002,"));
+        QVERIFY(h.status().startsWith("<Idle|MPos:20.002,0.000,0.000|"));
+        // Y (142.22): 1422 pasos = 9.99859. Z (400) cae justo en un paso
+        h.send("G0 Y10 Z10\n");
+        h.advance(10000, 100);
+        QCOMPARE(h.sim->machinePosition()[1], 1422 / 142.22);
+        QCOMPARE(h.sim->machinePosition()[2], 10.0);
     }
 
     void g1UsesTheFeedRate() {
@@ -89,7 +77,7 @@ private slots:
         h.advance(10000, 100);
         const Vec3 p = h.sim->machinePosition();
         QVERIFY(nearStep(p[0], 10.0));
-        QCOMPARE(p[1], 14.0);
+        QVERIFY(nearStep(p[1], 14.0));
     }
 
     void plannerFullDelaysTheOk() {
@@ -115,7 +103,7 @@ private slots:
         QCOMPARE(lines[3], QString("[MSG:ERR: Max travel exceeded during jog]"));
         QCOMPARE(h.sim->state(), VirtualFluidNC::State::Idle);
         // Dentro de 1/steps_per_mm de margen se acepta (Limit.cpp:146-155)
-        QCOMPARE(h.send("G0 Z-0.005\n"), QStringList{"ok"});
+        QCOMPARE(h.send("G0 Z-0.002\n"), QStringList{"ok"});
     }
 
     void exporterHeaderRunsLikeAJob() {
@@ -150,7 +138,7 @@ private slots:
         QVERIFY(lines.contains("[MSG:INFO: ALARM: Hard Limit]"));
         QVERIFY(lines.contains("[MSG:ERR: Reset to continue]"));
         QCOMPARE(h.sim->state(), VirtualFluidNC::State::Critical);
-        QVERIFY(h.status().startsWith("<Alarm|MPos:176.000,0.000,0.000|"));
+        QVERIFY(h.status().startsWith("<Alarm|MPos:175.998,0.000,0.000|"));
         QVERIFY(h.status().contains("|Pn:X"));
 
         QCOMPARE(h.send("$X\n"), QStringList{"ok"});
@@ -194,7 +182,7 @@ private slots:
         QCOMPARE(h.sim->state(), VirtualFluidNC::State::Idle);
         const Vec3 p = h.sim->machinePosition();
         QVERIFY(nearStep(p[0], 20.0));
-        QCOMPARE(p[1], 10.0);
+        QVERIFY(nearStep(p[1], 10.0));
         QCOMPARE(p[2], 5.0);
     }
 
@@ -463,7 +451,7 @@ private slots:
         h.send("M6 T100\n");
         const auto lines = h.advance(60, 10);
         QCOMPARE(lines.value(0),
-                 QString("[MSG:ERR: M6 T100 rechazado: laser no detectado (0.000 A <= 0.050 A)]"));
+                 QString("[MSG:ERR: M6 T100 rechazado: laser no detectado (0.000 A <= 0.030 A)]"));
         QVERIFY(lines.contains("ALARM:17"));
     }
 

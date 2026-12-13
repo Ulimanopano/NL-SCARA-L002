@@ -49,6 +49,13 @@ public:
     // Posición de grabado X/Y (mm): esquina de la imagen sobre la mesa
     QPointF placement() const;
 
+    // Altura de corte (Z, mm) y su rango: el del eje Z del perfil.
+    // work_z = valor inicial (motion.work_z del perfil).
+    void setWorkZ(double work_z, double min_z, double max_z);
+    double workZ() const;
+    // Potencia máxima del láser en % (0-100)
+    double powerPercent() const;
+
     // --- Selector de imagen (Explorador nativo de Windows) ---
     // El diálogo nativo tiene su propio bucle de mensajes: mientras está abierto
     // PARO y Esc no responden. Por eso solo se abre cuando no hay nada que parar.
@@ -142,6 +149,7 @@ private:
     QComboBox* engraving_mode_combo_;
     QDoubleSpinBox* offset_spin_;
     QDoubleSpinBox* feedrate_spin_;
+    QDoubleSpinBox* power_spin_;
     QComboBox* detail_combo_;
     QCheckBox* invert_power_check_;
 };

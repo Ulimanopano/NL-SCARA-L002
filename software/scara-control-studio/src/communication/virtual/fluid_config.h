@@ -6,9 +6,9 @@
 #include <optional>
 
 /**
- * @brief Datos de config/fluidnc/config.yaml que usa el FluidNC simulado.
+ * @brief Datos de config/fluidnc/config_pcb_1cara.yaml que usa el FluidNC simulado.
  *
- * Es una copia de firmware/config.yaml (la prueba FluidConfigTests comprueba
+ * Es una copia de firmware/config_pcb_1cara.yaml (la prueba FluidConfigTests comprueba
  * que coinciden). Los valores por defecto son los del firmware cuando la
  * clave no aparece:
  *  - Machine/Axis.h:33-37  (steps_per_mm 80, max_rate 1000, accel 25, travel 1000)
@@ -79,7 +79,7 @@ struct FluidConfig {
 
     /// Lee el texto YAML. Devuelve nullopt si falta la sección axes.
     static std::optional<FluidConfig> parse(const QString& yaml, QString* error = nullptr);
-    /// Lee un archivo (p. ej. config/fluidnc/config.yaml).
+    /// Lee un archivo (p. ej. config/fluidnc/config_pcb_1cara.yaml).
     static std::optional<FluidConfig> load(const QString& path, QString* error = nullptr);
 
     /// YAML aplanado: "axes/x/homing/mpos_mm" -> "171". Solo mapas y escalares,

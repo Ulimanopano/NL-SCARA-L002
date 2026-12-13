@@ -155,6 +155,12 @@ void DeterministicComm::processStatusReport(const QString& report) {
         emit m_events->robotStateChanged(state);
         emit m_events->positionUpdated(x, y, z);
     }
+    QList<double> amps;
+    if (FluidParser::parseMotorCurrents(report, amps)) {
+        QList<double> volts;
+        FluidParser::parseMotorVoltages(report, volts);
+        emit m_events->motorCurrentsUpdated(amps, volts);
+    }
 }
 
 void DeterministicComm::processResponse(const QString& response) {

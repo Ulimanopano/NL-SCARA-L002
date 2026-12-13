@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QList>
 #include <QObject>
 #include "../communication/comm_types.h"
 
@@ -64,4 +65,6 @@ signals:
     void feedbackMessage(const QString& message);
     // La placa se reinició (llegó el saludo de arranque)
     void controllerRestarted();
+    // Corriente y voltaje de cada INA219 (NaN = sin lectura), campos Imot y Vmot
+    void motorCurrentsUpdated(const QList<double>& amps, const QList<double>& volts);
 };

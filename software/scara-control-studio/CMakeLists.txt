@@ -114,6 +114,7 @@ set(SOURCES
     # Lógica del robot sin ventana (conexión, JOG, homing, PARO, trabajos)
     src/app/robot_session.cpp
     src/app/robot_session.h
+    src/app/laser_filter.h
     src/app/motion_tools.cpp
     src/app/motion_tools.h
 
@@ -136,6 +137,8 @@ set(SOURCES
     src/gui/panels/connection_widget.h
     src/gui/panels/position_card.cpp
     src/gui/panels/position_card.h
+    src/gui/panels/current_card.cpp
+    src/gui/panels/current_card.h
     src/gui/panels/jog_widget.cpp
     src/gui/panels/jog_widget.h
     src/gui/panels/machine_widget.cpp
@@ -173,12 +176,11 @@ qt_add_resources(scara_app "scara_parts"
     FILES ${SCARA_PART_MESHES} "${CMAKE_SOURCE_DIR}/assets/models/scara/parts/parts.json"
 )
 
-# Config de FluidNC para el simulador de "Solo virtual" (:/fluidnc/config.yaml)
+# Config de FluidNC para el simulador de "Solo virtual" (:/fluidnc/config_pcb_1cara.yaml)
 qt_add_resources(scara_app "fluidnc_config"
     PREFIX "/fluidnc"
     BASE "${CMAKE_SOURCE_DIR}/config/fluidnc"
-    FILES "${CMAKE_SOURCE_DIR}/config/fluidnc/config.yaml"
-          "${CMAKE_SOURCE_DIR}/config/fluidnc/config_pcb_1cara.yaml"
+    FILES "${CMAKE_SOURCE_DIR}/config/fluidnc/config_pcb_1cara.yaml"
 )
 
 # Hoja de estilos única de la GUI (:/style/app.qss)
@@ -510,7 +512,7 @@ function(add_sim_session_test name source)
     target_include_directories(${name} PRIVATE ${CMAKE_SOURCE_DIR}/src)
     target_compile_definitions(${name} PRIVATE
         APP_FLUID_CONFIG_DIR="${CMAKE_SOURCE_DIR}/config/fluidnc"
-        APP_FLUID_CONFIG_PATH="${CMAKE_SOURCE_DIR}/config/fluidnc/config.yaml")
+        APP_FLUID_CONFIG_PATH="${CMAKE_SOURCE_DIR}/config/fluidnc/config_pcb_1cara.yaml")
     if(MSVC)
         target_compile_options(${name} PRIVATE /utf-8)
     endif()
@@ -526,7 +528,7 @@ add_executable(FluidBackendTests tests/robot/test_fluid_backend.cpp
 target_link_libraries(FluidBackendTests PRIVATE scara_app Qt6::Test)
 target_include_directories(FluidBackendTests PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_compile_definitions(FluidBackendTests PRIVATE
-    APP_FLUID_CONFIG_PATH="${CMAKE_SOURCE_DIR}/config/fluidnc/config.yaml")
+    APP_FLUID_CONFIG_PATH="${CMAKE_SOURCE_DIR}/config/fluidnc/config_pcb_1cara.yaml")
 if(MSVC)
     target_compile_options(FluidBackendTests PRIVATE /utf-8)
 endif()
@@ -565,7 +567,7 @@ if(MSVC)
 endif()
 add_test(NAME FluidAlarmsTests COMMAND FluidAlarmsTests)
 
-# FluidNC simulado (sección "Solo virtual"): copia de config.yaml y su lector
+# FluidNC simulado (sección "Solo virtual"): copia de config_pcb_1cara.yaml y su lector
 add_executable(FluidConfigTests tests/communication/test_fluid_config.cpp
                                 src/communication/virtual/fluid_config.h
                                 src/communication/virtual/fluid_config.cpp)
@@ -574,7 +576,7 @@ target_link_libraries(FluidConfigTests PRIVATE Qt6::Core Qt6::Test)
 target_compile_definitions(FluidConfigTests PRIVATE
     FLUIDNC_DIR="${CMAKE_SOURCE_DIR}/../../firmware"
     APP_FLUID_CONFIG_DIR="${CMAKE_SOURCE_DIR}/config/fluidnc"
-    APP_FLUID_CONFIG_PATH="${CMAKE_SOURCE_DIR}/config/fluidnc/config.yaml"
+    APP_FLUID_CONFIG_PATH="${CMAKE_SOURCE_DIR}/config/fluidnc/config_pcb_1cara.yaml"
 )
 if(MSVC)
     target_compile_options(FluidConfigTests PRIVATE /utf-8)
@@ -616,7 +618,7 @@ function(add_virtual_fluidnc_test name source)
     target_link_libraries(${name} PRIVATE Qt6::Core Qt6::Test)
     target_compile_definitions(${name} PRIVATE
         APP_FLUID_CONFIG_DIR="${CMAKE_SOURCE_DIR}/config/fluidnc"
-        APP_FLUID_CONFIG_PATH="${CMAKE_SOURCE_DIR}/config/fluidnc/config.yaml")
+        APP_FLUID_CONFIG_PATH="${CMAKE_SOURCE_DIR}/config/fluidnc/config_pcb_1cara.yaml")
     if(MSVC)
         target_compile_options(${name} PRIVATE /utf-8)
     endif()

@@ -5,6 +5,8 @@
 #include "communication/virtual/virtual_fluidnc.h"
 #include "gui/panels/connection_widget.h"
 #include "robot/robot_backend.h"
+#include <QCheckBox>
+#include <limits>
 #include <QComboBox>
 #include <QDialog>
 #include <QSettings>
@@ -503,19 +505,16 @@ private slots:
     void boardChoiceIsRememberedAndEverySectionKeepsWorking() {
         auto* board = simSection()->findChild<QComboBox*>("simBoard");
         QVERIFY(board);
-        QCOMPARE(board->currentData().toString(), QString("config.yaml"));
-        QCOMPARE(window_->simulator()->config().axes[0].stepsPerMm, 169.42);
+        // Por defecto, la placa en uso (SCARA_LASER_1cara)
+        QCOMPARE(board->currentData().toString(), QString("config_pcb_1cara.yaml"));
+        QCOMPARE(window_->simulator()->config().axes[0].stepsPerMm, 177.78);
         auto* estop = simSection()->findChild<QPushButton*>("simEstop");
-        QVERIFY(estop && estop->isHidden());   // la placa actual no tiene PARO
-
-        board->setCurrentIndex(board->findData("config_pcb_1cara.yaml"));
+        QVERIFY(estop);
         QCOMPARE(window_->simBoard(), QString("config_pcb_1cara.yaml"));
         QCOMPARE(window_->simulator()->config().axes[0].stepsPerMm, 177.78);
         QCOMPARE(window_->simulator()->config().axes[0].seekMmPerMin, 400.0);
         QVERIFY(window_->simulator()->config().hasEstop);
         QVERIFY(!estop->isHidden());
-        QCOMPARE(QSettings().value("soloVirtual/board").toString(),
-                 QString("config_pcb_1cara.yaml"));
 
         // Solo virtual sigue funcionando con la placa nueva
         window_->showSection(MainWindow::Section::Simulated);
@@ -530,7 +529,8 @@ private slots:
         QVERIFY(window_->session()->simulation()->is_playing());
         window_->session()->stopAll();
 
-        // Se recuerda: una ventana nueva arranca con la placa nueva
+        // Quien tenía guardada la placa vieja (ya no existe) arranca con la oficial
+        QSettings().setValue("soloVirtual/board", "config.yaml");
         delete window_;
         window_ = new MainWindow(profiles_, "scara_custom_v1");
         window_->show();
@@ -539,29 +539,62 @@ private slots:
         QCOMPARE(simSection()->findChild<QComboBox*>("simBoard")->currentData().toString(),
                  QString("config_pcb_1cara.yaml"));
         QCOMPARE(window_->simulator()->config().axes[0].stepsPerMm, 177.78);
+        QCOMPARE(QSettings().value("soloVirtual/board").toString(),
+                 QString("config_pcb_1cara.yaml"));   // se corrige lo guardado
         QTRY_VERIFY_WITH_TIMEOUT(window_->simSession()->positionIsReal(), 3000);
-
-        // Y de vuelta a la actual
-        auto* again = simSection()->findChild<QComboBox*>("simBoard");
-        again->setCurrentIndex(again->findData("config.yaml"));
-        QCOMPARE(window_->simulator()->config().axes[0].stepsPerMm, 169.42);
-        QVERIFY(simSection()->findChild<QPushButton*>("simEstop")->isHidden());
         QSettings().clear();
     }
 
     void theChosenBoardSetsTheTravelOfBothSections() {
-        QCOMPARE(window_->session()->travelBoard(), QString("config.yaml"));
-        QCOMPARE(window_->simSession()->travelBoard(), QString("config.yaml"));
-        auto* board = simSection()->findChild<QComboBox*>("simBoard");
-        board->setCurrentIndex(board->findData("config_pcb_1cara.yaml"));
         QCOMPARE(window_->session()->travelBoard(), QString("config_pcb_1cara.yaml"));
         QCOMPARE(window_->simSession()->travelBoard(), QString("config_pcb_1cara.yaml"));
-        // [mpos_mm − max_travel, mpos_mm]: 0–171, 0–291, 0–170 en las dos placas
+        // [mpos_mm − max_travel, mpos_mm]: 0–171, 0–291, 0–170
         QCOMPARE(window_->session()->travelMax().j1, 171.0);
         QCOMPARE(window_->session()->travelMax().j2, 291.0);
         QCOMPARE(window_->session()->travelMax().z, 170.0);
         QCOMPARE(window_->session()->travelMin().j1, 0.0);
         QSettings().clear();
+    }
+
+    void currentCardIsAlwaysVisibleAndShowsImot() {
+        // Fija fuera de las pestañas: se ve en Mover y en Máquina
+        auto* card = controlSection()->findChild<QFrame*>("currentCard");
+        QVERIFY(card);
+        QVERIFY(card->isVisible());
+        QList<QLabel*> values, volts;
+        for (auto* label : card->findChildren<QLabel*>("positionValue")) {
+            (label->property("sensor").toString() == "volts" ? volts : values) << label;
+        }
+        QVERIFY(values.size() >= 4 && volts.size() >= 4);
+        QCOMPARE(values[0]->text(), QString("—"));   // sin conexión, sin lectura
+
+        const double nan = std::numeric_limits<double>::quiet_NaN();
+        emit window_->session()->motorCurrentsChanged({-0.18, 0.51, 1.20, nan},
+                                                      {12.10, 12.05, 11.98, nan});
+        QCOMPARE(values[0]->text(), QString("-0.18 A"));
+        QCOMPARE(values[1]->text(), QString("0.51 A"));
+        QCOMPARE(values[2]->text(), QString("1.20 A"));
+        QCOMPARE(values[3]->text(), QString("no responde"));   // láser sin instalar
+        QCOMPARE(volts[0]->text(), QString("12.10 V"));
+        QCOMPARE(volts[2]->text(), QString("11.98 V"));
+        QCOMPARE(volts[3]->text(), QString("—"));
+
+        emit window_->session()->motorCurrentsChanged({}, {});
+        QCOMPARE(values[0]->text(), QString("—"));
+        QCOMPARE(volts[0]->text(), QString("—"));
+    }
+
+    void physicalStartsWithoutLaserAndSimulationKeepsIt() {
+        // Pruebas de motores: Físico-virtual arranca sin láser; Solo virtual con láser
+        auto* laser = window_->findChild<QCheckBox*>("laserEnabled");
+        QVERIFY(laser);
+        QVERIFY(!laser->isChecked());
+        QVERIFY(!window_->session()->laserEnabled());
+        QVERIFY(window_->simSession()->laserEnabled());
+        laser->setChecked(true);
+        QVERIFY(window_->session()->laserEnabled());
+        laser->setChecked(false);
+        QVERIFY(!window_->session()->laserEnabled());
     }
 
     void physicalEstopButtonOnTheNewBoard() {

@@ -1,5 +1,5 @@
-// config/fluidnc/config.yaml (copia) y su lector.
-// La copia debe ser igual a firmware/config.yaml (solo lectura), ignorando los
+// config/fluidnc/config_pcb_1cara.yaml (copia) y su lector.
+// La copia debe ser igual a firmware/config_pcb_1cara.yaml (solo lectura), ignorando los
 // finales de línea; si la carpeta del firmware no está, esa comparación se omite.
 #include <QtTest>
 #include <QFile>
@@ -24,7 +24,6 @@ private slots:
     // original no está (sin firmware, u otra rama), ese par se omite.
     void copyMatchesFirmwareConfig_data() {
         QTest::addColumn<QString>("name");
-        QTest::newRow("placa actual") << QStringLiteral("config.yaml");
         QTest::newRow("placa SCARA_LASER_1cara") << QStringLiteral("config_pcb_1cara.yaml");
     }
 
@@ -51,7 +50,7 @@ private slots:
         QVERIFY2(cfg.has_value(), qPrintable(error));
         QCOMPARE(cfg->axes[0].stepsPerMm, 177.78);
         QCOMPARE(cfg->axes[1].stepsPerMm, 142.22);
-        QCOMPARE(cfg->axes[2].stepsPerMm, 135.0);
+        QCOMPARE(cfg->axes[2].stepsPerMm, 400.0);   // tornillo T8, 1/16
         QCOMPARE(cfg->axes[0].seekMmPerMin, 400.0);
         QCOMPARE(cfg->axes[0].switchMposMm(), 176.0);
         QCOMPARE(cfg->axes[1].switchMposMm(), 296.0);
@@ -59,12 +58,6 @@ private slots:
         QVERIFY(cfg->hasEstop);
         QVERIFY(cfg->interlock);
         QCOMPARE(cfg->laserToolNum, 100);
-
-        // La placa actual no tiene PARO físico
-        const auto old = FluidConfig::load(QStringLiteral(APP_FLUID_CONFIG_PATH));
-        QVERIFY(old.has_value());
-        QVERIFY(!old->hasEstop);
-        QCOMPARE(old->axes[0].seekMmPerMin, 200.0);
     }
 
     void readsAxesFromCopy() {
@@ -77,7 +70,7 @@ private slots:
         const auto& z = cfg->axes[2];
         QVERIFY(x.present && y.present && z.present);
         QCOMPARE(x.name, 'X');
-        QCOMPARE(x.stepsPerMm, 169.42);
+        QCOMPARE(x.stepsPerMm, 177.78);
         QCOMPARE(x.maxRateMmPerMin, 1000.0);
         QCOMPARE(x.accelMmPerSec2, 25.0);
         QCOMPARE(x.maxTravelMm, 171.0);
@@ -90,7 +83,7 @@ private slots:
         QCOMPARE(y.homingCycle, 2);
         QCOMPARE(x.homingCycle, 3);
         QVERIFY(x.positiveDirection && y.positiveDirection && z.positiveDirection);
-        QCOMPARE(x.seekMmPerMin, 200.0);
+        QCOMPARE(x.seekMmPerMin, 400.0);
         QCOMPARE(y.seekMmPerMin, 400.0);
         QCOMPARE(x.feedMmPerMin, 250.0);
         QCOMPARE(x.settleMs, 250);
@@ -98,8 +91,8 @@ private slots:
         QCOMPARE(x.feedScaler, 2.5);
         QCOMPARE(cfg->homingRuns, 2);
 
-        // Interruptores solo del lado positivo, con hard_limits
-        QVERIFY(x.hasPosLimit && !x.hasNegLimit && x.hardLimits);
+        // X tiene interruptor en los dos extremos; Y y Z solo en el positivo
+        QVERIFY(x.hasPosLimit && x.hasNegLimit && x.hardLimits);
         QVERIFY(y.hasPosLimit && !y.hasNegLimit && y.hardLimits);
         QVERIFY(z.hasPosLimit && !z.hasNegLimit && z.hardLimits);
     }
@@ -120,7 +113,7 @@ private slots:
         QCOMPARE(cfg->laserToolNum, 100);
         QCOMPARE(cfg->gripperToolNum, 1);
         QCOMPARE(cfg->spindleMaxS, 1000.0);
-        QCOMPARE(cfg->laserDetectAmps, 0.05);
+        QCOMPARE(cfg->laserDetectAmps, 0.03);
         QCOMPARE(cfg->interlockSensor, QString("tool"));
         QVERIFY(cfg->offOnAlarm);
         QCOMPARE(cfg->plannerBlocks, 16);

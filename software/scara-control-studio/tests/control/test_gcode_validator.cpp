@@ -37,7 +37,8 @@ int main() {
     expect(v, "G0 Z171", false);
     expect(v, "G0 Z-1", false);
     expect(v, "G1 X10 X500", false);
-    expect(v, "M4 S256", false);
+    expect(v, "M4 S1000", true);    // 100 % (speed_map de FluidNC: 0..1000)
+    expect(v, "M4 S1001", false);
     expect(v, "G1 X10 F0", false);
     // Cosas que no se pueden verificar
     expect(v, "G91", false);

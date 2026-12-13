@@ -5,6 +5,7 @@
 #include "jog_widget.h"
 #include "machine_widget.h"
 #include "position_card.h"
+#include "current_card.h"
 
 ControlPanel::ControlPanel(const ConnectionWidget::Defaults& connection_defaults, QWidget* parent,
                            MachineWidget::Mode mode)
@@ -19,6 +20,10 @@ ControlPanel::ControlPanel(const ConnectionWidget::Defaults& connection_defaults
 
     position_ = new PositionCard();
     layout->addWidget(position_);
+
+    // Corriente de los INA219: fija, fuera de las pestañas
+    currents_ = new CurrentCard();
+    layout->addWidget(currents_);
 
     tabs_ = new QTabWidget();
     tabs_->setObjectName("controlTabs");

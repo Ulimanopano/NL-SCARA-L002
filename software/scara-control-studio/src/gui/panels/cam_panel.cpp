@@ -1,4 +1,6 @@
 #include "cam_panel.h"
+#include <cmath>
+#include <QSignalBlocker>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -102,6 +104,19 @@ CamPanel::CamPanel(QWidget* parent)
     feedrate_spin_->setSingleStep(50);
     feedrate_spin_->setSuffix(" mm/min");
     mode_form_->addRow("Velocidad de grabado:", feedrate_spin_);
+
+    // Potencia del láser en % (FluidNC: S0..S1000 = 0..100 %)
+    power_spin_ = new QDoubleSpinBox();
+    power_spin_->setObjectName("camPower");
+    power_spin_->setRange(0, 100);
+    power_spin_->setDecimals(1);
+    power_spin_->setSingleStep(5);
+    power_spin_->setValue(10);   // bajo para las primeras pruebas
+    power_spin_->setSuffix(" %");
+    power_spin_->setToolTip("Potencia máxima del láser en el trabajo.\n"
+                            "Se envía como M4 S (0 a 1000 = 0 a 100 %).\n"
+                            "En raster, los tonos claros usan menos que este máximo.");
+    mode_form_->addRow("Potencia del láser:", power_spin_);
     layout->addWidget(mode_group_);
 
     // Posición de grabado (esquina del diseño sobre la mesa)
@@ -120,11 +135,14 @@ CamPanel::CamPanel(QWidget* parent)
     position_form->addRow("Y:", pos_y_spin_);
 
     pos_z_spin_ = new QDoubleSpinBox();
-    pos_z_spin_->setRange(-50, 50);
-    pos_z_spin_->setValue(0);
+    pos_z_spin_->setObjectName("camWorkZ");
+    pos_z_spin_->setRange(0, 170);
+    pos_z_spin_->setDecimals(1);
+    pos_z_spin_->setValue(3);
+    pos_z_spin_->setSingleStep(0.5);
     pos_z_spin_->setSuffix(" mm");
-    pos_z_spin_->setEnabled(false);
-    pos_z_spin_->setToolTip("La altura de corte sale del perfil (motion.work_z)");
+    pos_z_spin_->setToolTip("Altura de corte (eje Z). Menos = el brazo baja más.\n"
+                            "Rango: el recorrido de Z. Al empezar y terminar sube a safe_z.");
     position_form->addRow("Z:", pos_z_spin_);
     layout->addWidget(position_group_);
 
@@ -182,7 +200,7 @@ CamPanel::CamPanel(QWidget* parent)
     connect(tolerance_spin_, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &CamPanel::onParameterChanged);
     connect(pos_x_spin_, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &CamPanel::regenerateToolpath);
     connect(pos_y_spin_, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &CamPanel::regenerateToolpath);
-    connect(pos_z_spin_, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &CamPanel::regenerateToolpath);
+    // Z y potencia no cambian la trayectoria XY: se aplican al simular/ejecutar
     // Antes no estaba conectada: Ejecutar usaba la velocidad con la que se generó
     connect(feedrate_spin_, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &CamPanel::regenerateToolpath);
     connect(engraving_mode_combo_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &CamPanel::onModeChanged);
@@ -217,7 +235,20 @@ void CamPanel::setTarget(Target target) {
     }
 }
 
+void CamPanel::setWorkZ(double work_z, double min_z, double max_z) {
+    const QSignalBlocker block(pos_z_spin_);
+    pos_z_spin_->setRange(min_z, max_z);
+    pos_z_spin_->setValue(work_z);
+}
+
+double CamPanel::workZ() const { return pos_z_spin_->value(); }
+
+double CamPanel::powerPercent() const { return power_spin_->value(); }
+
 void CamPanel::adoptToolpath(const Toolpath& toolpath, const QString& origin) {
+    // Trae su Z y su potencia: se muestran aquí para que el trabajo sea el mismo
+    if (!std::isnan(toolpath.work_z)) pos_z_spin_->setValue(toolpath.work_z);
+    power_spin_->setValue(toolpath.power_percent);
     setToolpath(toolpath);
     if (!toolpath.isValid()) return;
     setStatus("Trabajo recibido de " + origin);
@@ -557,8 +588,11 @@ void CamPanel::onSimulate() {
                       .arg(current_toolpath_.contourCount())
                       .arg(current_toolpath_.totalLength(), 0, 'f', 2));
 
-    // Emitir señal con el Toolpath (no CamTrajectory)
-    emit simulateToolpath(current_toolpath_);
+    // Emitir señal con el Toolpath (no CamTrajectory), con Z y potencia actuales
+    Toolpath job = current_toolpath_;
+    job.work_z = pos_z_spin_->value();
+    job.power_percent = power_spin_->value();
+    emit simulateToolpath(job);
 }
 
 void CamPanel::onExecute() {
@@ -575,6 +609,12 @@ void CamPanel::onExecute() {
 
     info_text_->append("Toolpath listo para ejecución en ESP32");
 
-    // Emitir señal para ejecución
-    emit executeToolpath(current_toolpath_);
+    // Emitir señal para ejecución, con Z y potencia actuales
+    Toolpath job = current_toolpath_;
+    job.work_z = pos_z_spin_->value();
+    job.power_percent = power_spin_->value();
+    info_text_->append(QString("Potencia máx. %1 %, Z de corte %2 mm")
+                           .arg(job.power_percent, 0, 'f', 1)
+                           .arg(job.work_z, 0, 'f', 1));
+    emit executeToolpath(job);
 }

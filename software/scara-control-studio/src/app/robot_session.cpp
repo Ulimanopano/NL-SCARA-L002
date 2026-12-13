@@ -1,4 +1,5 @@
 #include "robot_session.h"
+#include "laser_filter.h"
 #include <QFile>
 #include <QTextStream>
 #include <QTimer>
@@ -110,6 +111,11 @@ RobotSession::RobotSession(const scara::RobotSpec& spec, RobotBackend* backend, 
     connect(backend_, &RobotBackend::alarmRaised, this, &RobotSession::onAlarm);
     connect(backend_, &RobotBackend::feedbackMessage, this, &RobotSession::onFeedbackMessage);
     connect(backend_, &RobotBackend::controllerRestarted, this, &RobotSession::onControllerRestarted);
+    connect(backend_, &RobotBackend::motorCurrentsUpdated, this,
+            [this](const QList<double>& amps, const QList<double>& volts) {
+                last_amps_ = amps;
+                emit motorCurrentsChanged(amps, volts);
+            });
 
     // Red de seguridad: si algún cambio no avisó, el estado se corrige solo
     motion_timer_ = new QTimer(this);
@@ -216,6 +222,8 @@ void RobotSession::onCommStateChanged(CommState state) {
     log(QString("🔌 %1 %2").arg(who, connected ? "conectado" : "desconectado"));
     emit connectionChanged(connected);
     emit positionChanged();
+    last_amps_.clear();
+    emit motorCurrentsChanged({}, {});   // las lecturas de la conexión anterior ya no valen
     refreshMotion();
 }
 
@@ -811,7 +819,21 @@ scara::Plan RobotSession::planToolpath(const Toolpath& toolpath) const {
         strokes.push_back(std::move(stroke));
     }
     scara::imageToTable(strokes);
-    return scara::PathPlanner(spec_).planJob(strokes, toolpath.feedrate, position());
+    // Altura de corte del trabajo (panel CAM); si no la trae, la del perfil
+    scara::RobotSpec spec = spec_;
+    if (!std::isnan(toolpath.work_z)) {
+        if (toolpath.work_z < spec.z.min || toolpath.work_z > spec.z.max) {
+            scara::Plan rejected;
+            rejected.error = QString("Z de corte %1 mm fuera del recorrido de Z (%2 a %3 mm)")
+                                 .arg(toolpath.work_z, 0, 'f', 1)
+                                 .arg(spec.z.min, 0, 'f', 0)
+                                 .arg(spec.z.max, 0, 'f', 0)
+                                 .toStdString();
+            return rejected;
+        }
+        spec.work_z_mm = toolpath.work_z;
+    }
+    return scara::PathPlanner(spec).planJob(strokes, toolpath.feedrate, position());
 }
 
 bool RobotSession::simulateToolpath(const Toolpath& toolpath) {
@@ -850,8 +872,24 @@ bool RobotSession::executeToolpath(const Toolpath& toolpath) {
     }
     log(QString("📐 Trayectoria lista, duración estimada %1 s").arg(plan.duration(), 0, 'f', 1));
 
+    // Potencia: 255 relativo = power_percent del láser = S (power_percent × 10)
+    const double percent = std::clamp(toolpath.power_percent, 0.0, 100.0);
+    const double s_max = percent / 100.0 * kFluidSpindleMax;
+    const ToolPath planned = toToolPath(plan);   // con nombre: el for no debe usar un temporal
+    ToolPath job;
+    for (ToolPathPoint point : planned.get_points()) {
+        point.laser_power = int(std::lround(point.laser_power / 255.0 * s_max));
+        job.add_point(point);
+    }
+    const double cut_z = std::isnan(toolpath.work_z) ? spec_.work_z_mm : toolpath.work_z;
+    log(QString("⚙️ Potencia máx. %1 % (S%2 de S%3), Z de corte %4 mm")
+            .arg(percent, 0, 'f', 1)
+            .arg(std::lround(s_max))
+            .arg(std::lround(kFluidSpindleMax))
+            .arg(cut_z, 0, 'f', 1));
+
     GCodeExporter exporter(nullptr);
-    return executeGCode(exporter.generate_gcode(toToolPath(plan), GCodeConfig()));
+    return executeGCode(exporter.generate_gcode(job, GCodeConfig()));
 }
 
 bool RobotSession::executeGCode(const QString& gcode) {
@@ -881,6 +919,30 @@ QString RobotSession::startProgram(const QString& gcode) {
                "la posición no es confiable.";
     }
 
+    // Sin láser: se quitan sus comandos y se mueven solo los motores
+    QString program = gcode;
+    int laser_words = 0;
+    LaserFilter::strip(gcode, &laser_words);
+    if (laser_words > 0 && !laser_enabled_) {
+        program = LaserFilter::strip(gcode);
+        log(QString("🚫 Trabajo SIN láser: la casilla \"Láser conectado\" está desmarcada; "
+                    "se quitaron %1 comandos del láser (M3/M4/M6/S/T)").arg(laser_words));
+    } else if (laser_words > 0) {
+        log("🔴 Trabajo CON láser: se envían sus comandos (M6 T100, M4 S...). Usa lentes de protección.");
+        // Con interlock, FluidNC rechaza M6 T100 (y entra en alarma) si el INA
+        // del láser no ve corriente: se avisa antes con la última lectura
+        if (last_amps_.size() > kLaserSensorIndex) {
+            const double amps = last_amps_[kLaserSensorIndex];
+            if (std::isnan(amps)) {
+                log("⚠️ El INA del láser no responde: FluidNC rechazará M6 T100 (laser no detectado).");
+            } else if (std::abs(amps) <= kLaserDetectAmps) {
+                log(QString("⚠️ El INA del láser marca %1 A (≤ %2 A): FluidNC rechazará M6 T100 "
+                            "por \"laser no detectado\". ¿Está conectado el láser?")
+                        .arg(amps, 0, 'f', 2).arg(kLaserDetectAmps, 0, 'f', 2));
+            }
+        }
+    }
+
     // El streamer lee de archivo
     const QString temp_path = "temp_gcode.ngc";
     QFile temp_file(temp_path);
@@ -888,7 +950,7 @@ QString RobotSession::startProgram(const QString& gcode) {
         return "No se pudo crear el archivo temporal para el G-code.";
     }
     QTextStream out(&temp_file);
-    out << gcode;
+    out << program;
     temp_file.close();
 
     // Cargar (valida contra los límites) y empezar
@@ -904,6 +966,13 @@ QString RobotSession::startProgram(const QString& gcode) {
     log("▶️ Iniciando streaming de G-code...");
     refreshMotion();
     return QString();
+}
+
+void RobotSession::setLaserEnabled(bool enabled) {
+    if (enabled == laser_enabled_) return;
+    laser_enabled_ = enabled;
+    log(enabled ? "🔴 Láser habilitado: los trabajos se envían con sus comandos del láser"
+                : "🚫 Láser deshabilitado: los trabajos se envían solo con movimientos");
 }
 
 void RobotSession::applyTravelLimits() {

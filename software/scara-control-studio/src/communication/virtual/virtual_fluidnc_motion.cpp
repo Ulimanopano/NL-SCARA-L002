@@ -39,8 +39,8 @@ void VirtualFluidNC::startNextBlock() {
 }
 
 bool VirtualFluidNC::checkNegativeSide(const Vec3& target) {
-    // config.yaml no tiene interruptores del lado
-    // negativo y soft_limits es false, así que el robot real no se detendría.
+    // Solo X tiene interruptor del lado negativo y soft_limits es false, así
+    // que Y y Z del robot real no se detendrían.
     // El simulador rechaza el movimiento con un aviso. El borde es el de
     // limitsMinPosition (Limit.cpp:146-155): mpos_mm - max_travel_mm.
     for (int i = 0; i < 3; ++i) {

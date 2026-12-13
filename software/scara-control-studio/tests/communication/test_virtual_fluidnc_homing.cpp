@@ -31,7 +31,7 @@ class VirtualFluidNCHomingTest : public QObject {
 
 private slots:
     void fullHomingRunsZThenYThenXAndOkComesLast() {
-        // Ciclos por homing.cycle de config.yaml: Z=1, Y=2, X=3 (Homing.cpp:376-385)
+        // Ciclos por homing.cycle de config_pcb_1cara.yaml: Z=1, Y=2, X=3 (Homing.cpp:376-385)
         SimHarness h;
         QVERIFY(h.send("$H\n").isEmpty());  // sin ok todavía
         QCOMPARE(h.sim->state(), VirtualFluidNC::State::Homing);
@@ -45,7 +45,7 @@ private slots:
         // MPos = mpos_mm tras el retroceso (Homing.cpp:293-321)
         const Vec3 p = h.sim->machinePosition();
         QVERIFY(nearStep(p[0], 171.0));
-        QCOMPARE(p[1], 291.0);
+        QVERIFY(nearStep(p[1], 291.0));
         QCOMPARE(p[2], 170.0);
         QVERIFY(!h.status().contains("|Pn:"));
     }
@@ -94,28 +94,16 @@ private slots:
         QVERIFY(sawFeed);
     }
 
-    void eachBoardUsesItsOwnSeekRate_data() {
-        QTest::addColumn<QString>("board");
-        QTest::addColumn<int>("seek");
-        QTest::newRow("placa actual") << QString("config.yaml") << 200;
-        QTest::newRow("placa nueva") << QString("config_pcb_1cara.yaml") << 400;
-    }
-
-    void eachBoardUsesItsOwnSeekRate() {
-        // homing.seek_mm_per_min de X: 200 en config.yaml, 400 en config_pcb_1cara.yaml
-        QFETCH(QString, board);
-        QFETCH(int, seek);
+    void xHomingUsesTheConfiguredSeekRate() {
+        // homing.seek_mm_per_min de X: 400
         SimHarness h;
-        const auto cfg = FluidConfig::load(QStringLiteral(APP_FLUID_CONFIG_DIR "/") + board);
-        QVERIFY(cfg.has_value());
-        h.sim->setConfig(*cfg);
         h.send("$HX\n");
         h.advance(5000, 100);   // en crucero del acercamiento rápido
-        QVERIFY2(h.status().contains(QString("|FS:%1,").arg(seek)), qPrintable(h.status()));
+        QVERIFY2(h.status().contains("|FS:400,"), qPrintable(h.status()));
         const auto lines = h.advanceUntil("ok", kHomingMaxMs, 100);
         QCOMPARE(lines, (QStringList{"[MSG:Homed:X]", "ok"}));
-        // MPos = mpos_mm en pasos enteros de esa placa
-        const double steps = cfg->axes[0].stepsPerMm;
+        // MPos = mpos_mm en pasos enteros
+        const double steps = h.cfg.axes[0].stepsPerMm;
         QCOMPARE(h.sim->machinePosition()[0], double(std::lround(171.0 * steps)) / steps);
     }
 
@@ -133,7 +121,7 @@ private slots:
         h.advanceUntil("ok", kHomingMaxMs, 100);
         const Vec3 p = h.sim->machinePosition();
         QVERIFY(nearStep(p[0], 0.0));
-        QCOMPARE(p[1], 291.0);
+        QVERIFY(nearStep(p[1], 291.0));
         QCOMPARE(p[2], 0.0);
         QCOMPARE(h.sim->state(), VirtualFluidNC::State::Idle);
     }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QList>
 #include <QObject>
 #include "comm_types.h"
 
@@ -24,4 +25,7 @@ signals:
     void feedbackMessage(const QString& message);
     // Llegó el saludo de arranque de FluidNC: la placa se reinició
     void controllerRestarted();
+    // "Imot:" y "Vmot:" del reporte de estado: amperes y voltios por sensor
+    // INA219 (NaN = sin lectura; volts vacío si la placa no manda Vmot)
+    void motorCurrentsUpdated(const QList<double>& amps, const QList<double>& volts);
 };

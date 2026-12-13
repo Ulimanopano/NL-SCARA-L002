@@ -27,7 +27,8 @@ private slots:
         // JOG
         s.session->jogJoint(1, 10.0, 500.0);
         QVERIFY(s.runUntil([&] { return !s.session->isMoving(); }));
-        QCOMPARE(s.session->position().j2, 10.0);
+        // Y: 142.22 pasos/grado, queda hasta medio paso (~0.0035) del pedido
+        QVERIFY(std::abs(s.session->position().j2 - 10.0) <= 0.006);
         QVERIFY(s.noPorts());
 
         // Homing

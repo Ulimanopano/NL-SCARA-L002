@@ -22,8 +22,8 @@ class VirtualFluidNCEstopTest : public QObject {
     Q_OBJECT
 
 private slots:
-    void oldBoardHasNoEstop() {
-        SimHarness h;
+    void boardWithoutEstopPinIgnoresIt() {
+        SimHarness h([](FluidConfig& cfg, VirtualFluidNC::Options&) { cfg.hasEstop = false; });
         h.received.clear();
         QVERIFY(!h.sim->setEstopPressed(true));
         h.sim->pump();

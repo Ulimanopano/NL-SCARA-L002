@@ -1,5 +1,6 @@
 #include "machine_widget.h"
 #include "../../communication/virtual/sim_boards.h"
+#include <QCheckBox>
 #include <QComboBox>
 #include <QSignalBlocker>
 #include <QGroupBox>
@@ -20,6 +21,27 @@ MachineWidget::MachineWidget(const ConnectionWidget::Defaults& defaults, QWidget
         connection_ = new ConnectionWidget(defaults);
         connection_layout->addWidget(connection_);
         layout->addWidget(connection_group);
+
+        // Pruebas de motores con el láser desconectado: apagado al abrir la app
+        auto* laser_group = new QGroupBox("Láser");
+        auto* laser_layout = new QVBoxLayout(laser_group);
+        laser_enabled_ = new QCheckBox("Láser conectado");
+        laser_enabled_->setObjectName("laserEnabled");
+        laser_enabled_->setChecked(false);
+        laser_enabled_->setToolTip(
+            "Desmarcado: los trabajos y el G-code se envían sin M3/M4/M6/S/T.\n"
+            "Solo se mueven los motores X, Y, Z y FluidNC no pide el sensor\n"
+            "del láser (sin ALARM:17). Márcalo solo con el láser instalado.");
+        auto* laser_note = new QLabel("Desmarcado: solo motores, sin comandos del láser.");
+        laser_note->setWordWrap(true);
+        connect(laser_enabled_, &QCheckBox::toggled, this, [this, laser_note](bool on) {
+            laser_note->setText(on ? "⚠ Los trabajos encienden el láser. Usa lentes de protección."
+                                   : "Desmarcado: solo motores, sin comandos del láser.");
+            emit laserEnabledChanged(on);
+        });
+        laser_layout->addWidget(laser_enabled_);
+        laser_layout->addWidget(laser_note);
+        layout->addWidget(laser_group);
     } else {
         // Sin Serial ni WiFi: el FluidNC simulado vive dentro de la app
         auto* sim_group = new QGroupBox("FluidNC simulado");

@@ -116,6 +116,19 @@ public:
     // Trayectoria de un trabajo CAM, desde la posición actual
     scara::Plan planToolpath(const Toolpath& toolpath) const;
 
+    // Láser conectado. Si no, todo programa (trabajos y G-code) se envía sin
+    // M3/M4/M6/S/T: solo se mueven los motores y FluidNC no pide el sensor del
+    // láser (sin ALARM:17). Por defecto sí; Físico-virtual empieza sin láser.
+    void setLaserEnabled(bool enabled);
+    bool laserEnabled() const { return laser_enabled_; }
+
+    // Corriente mínima del INA del láser (sensor 4, "tool") para que FluidNC
+    // acepte M6 T100 con interlock. Igual que laser_detect_amps del config.
+    static constexpr double kLaserDetectAmps = 0.03;
+    // S de FluidNC al 100 % de potencia (speed_map: 0=0% 1000=100%)
+    static constexpr double kFluidSpindleMax = 1000.0;
+    static constexpr int kLaserSensorIndex = 3;
+
 public slots:
     // Backend con transporte fijo (FluidNC simulado): conecta ese transporte.
     // En esa sesión connectSerial/connectWifi se rechazan sin tocar el transporte.
@@ -160,6 +173,9 @@ signals:
     void positionChanged();
     // Cambió isMoving(), jogBlocker() o motionText()
     void motionChanged();
+    // Corriente (A) y voltaje (V) de los INA219, NaN = sin lectura. Listas
+    // vacías = no hay lectura (sin conexión, o la placa no manda Imot/Vmot).
+    void motorCurrentsChanged(const QList<double>& amps, const QList<double>& volts);
 
 private:
     void log(const QString& message) { emit logMessage(message); }
@@ -213,6 +229,8 @@ private:
     scara::JointPos travel_min_;
     scara::JointPos travel_max_;
     QString travel_board_;
+    bool laser_enabled_ = true;
+    QList<double> last_amps_;            // última lectura Imot (vacía sin conexión)
 
     bool calibration_in_progress_ = false;
     CalibrationStep calibration_step_ = CalibrationStep::NONE;

@@ -58,7 +58,7 @@ struct SafetyLimits {
         double max_duty_cycle;
 
         LaserLimits()
-            : power_min(0), power_max(255), max_duty_cycle(1.0) {}
+            : power_min(0), power_max(1000), max_duty_cycle(1.0) {}   // S de FluidNC: speed_map 0..1000
     };
 
     // Instancias de límites
