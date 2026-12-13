@@ -7,7 +7,8 @@ The pin is claimed once, by this spindle.  Two LEDC channels drive it: the
 laser PWM (pwm_hz) and a servo signal (servo_hz, min/max_pulse_us).  M6
 selects which one is routed to the pin through the GPIO matrix:
 
-  tool <  gripper_tool_num   -> no tool, pin held LOW (also the power-up state)
+  tool <  gripper_tool_num   -> no tool, pin held at the laser-off level (LOW, or HIGH
+                                with output_pin :low); also the power-up state
   tool >= gripper_tool_num   -> gripper: servo pulses, M3 Sn sets the position,
                                 M5 keeps the last position (pulses continue)
   tool >= laser_tool_num     -> laser: behaves like the Laser spindle (M4 dynamic power)
@@ -112,8 +113,10 @@ namespace Spindles {
         void route(Mode mode) {
             switch (mode) {
                 case Mode::None:
+                    // Sin herramienta el pin queda en el nivel de "láser apagado": 0 V, o
+                    // 3.3 V si output_pin lleva :low (láser que prende con la señal en bajo)
                     esp_rom_gpio_connect_out_signal(_gpio, SIG_GPIO_OUT_IDX, false, false);
-                    gpio_set_level(gpio_num_t(_gpio), 0);
+                    gpio_set_level(gpio_num_t(_gpio), _laserInvert ? 1 : 0);
                     break;
                 case Mode::Gripper:
                     // No position is known yet, so start at the S0 position

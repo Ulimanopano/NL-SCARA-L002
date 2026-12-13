@@ -1,17 +1,18 @@
 # Config FluidNC para la placa nueva SCARA_LASER_1cara (hardware/pcb).
-# NO es el config de la placa vieja (config.yaml). SIN COMPILAR NI PROBAR EN HARDWARE.
-# Requiere el cambio de INA219.cpp (i2c_num por sensor) de la rama pcb-1cara.
+# Config OFICIAL del robot: probado en la placa con el brazo (homing y maquinado).
+# Requiere el firmware de este repositorio (firmware/): usa ina219 y ToolPWM, que no trae FluidNC original.
 #
 # Mapa de pines (de los nets del PCB):
-#   Driver1 (X = J1) STEP 4  DIR 16 EN 17  limite L_1 = GPIO34
-#   Driver2 (Y = J2) STEP 18 DIR 19 EN 23  limite L_2 = GPIO35
-#   Driver3 (libre)  STEP 13 DIR 12 EN 14  limite L_3 = GPIO36   (sin usar; GPIO12 es strapping)
+#   Driver1 (X = J1) STEP 4  DIR 16 EN 17  limites L_1 = GPIO34 (X1, +, homing) y L_3 = GPIO36 (X2, -)
+#   Driver2 (libre)  STEP 18 DIR 19 EN 23  sin limite           (U5/H3, 2o desde abajo: desactivado)
+#   Driver3 (Y = J2) STEP 13 DIR 12 EN 14  limite L_2 = GPIO35   (U3/H1; GPIO12 es strapping)
 #   Driver4 (Z)      STEP 27 DIR 33 EN 5   limite L_4 = GPIO39   (motor Z en conector H2)
 #   PARO (PE) = GPIO32   | L_S (servo/laser) = GPIO2 | NeoPixel = GPIO15
-#   I2C0 SDA21/SCL22: INA U18 X, U19 Y, U21 Z (U20 libre)   I2C1 SDA25/SCL26: INA U22 = sensor laser
+#   I2C0 SDA21/SCL22: INA U18 X, U20 Y, U21 Z (U19 libre)   I2C1 SDA25/SCL26: INA U22 = sensor laser
 # Micropasos: A4988 con MS1-3 a 5V = 1/16.
 # Limites GPIO34/35/36/39 son SOLO ENTRADA y no tienen pull: usar resistencias externas
-# (R4-R8 pulldown 10k) y :low para interruptor NC. NO poner :pd.
+# (R4-R8 pulldown 10k). Los 4 finales son NC: suelto 3.3 V, presionado 0 V,
+# por eso van con :low (activos en bajo). NO poner :pd.
 
 board: SCARA_LASER_1cara
 name: Scara
@@ -40,33 +41,37 @@ i2c1:
   frequency: 10000
 
 # Jumpers de direccion (A0/A1) a poner en cada modulo:
-#   U18 X = 0x44, U19 Y = 0x40, U21 Z = 0x41, U20 libre = 0x45, U22 laser (bus i2c1) = 0x40
+#   U18 X = 0x44, U20 Y = 0x45, U21 Z = 0x41, U19 libre = 0x40, U22 laser (bus i2c1) = 0x40
 ina219:
   i2c_num: 0
   poll_ms: 100
   trip_samples: 3
-  report_status: true   # |Imot:x,y,z,tool
+  report_status: true   # |Imot:x,y,z,tool  y |Vmot: (voltaje de bus de cada INA)
   bitbang: true
   sensor0:
     name: X
     address: 0x44
     shunt_ohms: 0.1
+    invert: true        # el modulo trae VIN- y VIN+ al reves del footprint: leia negativo
     max_amps: 0
   sensor1:
     name: Y
-    address: 0x40
+    address: 0x45       # U20 = VMOT del Driver3
     shunt_ohms: 0.1
+    invert: true        # el modulo trae VIN- y VIN+ al reves del footprint: leia negativo
     max_amps: 0
   sensor2:
     name: Z
     address: 0x41
     shunt_ohms: 0.1
+    invert: true        # el modulo trae VIN- y VIN+ al reves del footprint: leia negativo
     max_amps: 0
   sensor3:
     name: tool
     i2c_num: 1          # segundo bus (U22)
     address: 0x40
     shunt_ohms: 0.1
+    invert: true        # el modulo trae VIN- y VIN+ al reves del footprint: leia negativo
     max_amps: 0
     tool_max_amps: 1=0 100=0
 
@@ -96,17 +101,17 @@ axes:
       seek_scaler: 2.5
       feed_scaler: 2.5
     motor0:
-      limit_neg_pin: NO_PIN
-      limit_pos_pin: gpio.34:low     # L_1, NC con pulldown externo
+      limit_neg_pin: gpio.36:low     # L_3 (U14) = X2, extremo de 0 grados; NC, pulldown R6
+      limit_pos_pin: gpio.34:low     # L_1 (U12) = X1, extremo de 171 grados (homing); NC, pulldown R4
       limit_all_pin: NO_PIN
       hard_limits: true
       pulloff_mm: 5
       standard_stepper:
         step_pin: gpio.4
-        direction_pin: gpio.16
+        direction_pin: gpio.16:low   # invertido: con + gira hacia su final de carrera (comprobado con el homing)
         disable_pin: gpio.17
 
-  # Y = J2 (grados). reduccion 16:1 -> 200*16*16/360 = 142.22 pasos/grado
+  # Y = J2 (grados), en Driver3 (U3, conector H1). reduccion 16:1 -> 200*16*16/360 = 142.22 pasos/grado
   y:
     steps_per_mm: 142.22
     max_rate_mm_per_min: 1000
@@ -124,18 +129,19 @@ axes:
       feed_scaler: 2.5
     motor0:
       limit_neg_pin: NO_PIN
-      limit_pos_pin: gpio.35:low     # L_2
+      limit_pos_pin: gpio.35:low     # L_2 (U13); NC, pulldown R5
       limit_all_pin: NO_PIN
       hard_limits: true
       pulloff_mm: 5
       standard_stepper:
-        step_pin: gpio.18
-        direction_pin: gpio.19:low   # :low invierte Y como en la placa vieja; verificar al primer jog
-        disable_pin: gpio.23
+        step_pin: gpio.13
+        direction_pin: gpio.12       # sin :low: con + gira hacia su final de carrera (comprobado con el homing)
+        disable_pin: gpio.14
 
-  # Z (mm) en driver 4 / conector H2. Paso del tornillo SIN MEDIR: 135 es el valor viejo.
+  # Z (mm) en driver 4 / conector H2. Tornillo T8 (8 mm por vuelta), 1/16: 200*16/8 = 400 pasos/mm.
+  # Con 135 bajaba ~60 mm reales al pedir 170 (170*135/400 = 57): confirmado que es ~400.
   z:
-    steps_per_mm: 135
+    steps_per_mm: 400
     max_rate_mm_per_min: 1000
     acceleration_mm_per_sec2: 25
     max_travel_mm: 170
@@ -151,13 +157,13 @@ axes:
       feed_scaler: 2.5
     motor0:
       limit_neg_pin: NO_PIN
-      limit_pos_pin: gpio.39:low     # L_4
+      limit_pos_pin: gpio.39:low     # L_4 (U15); NC, pulldown R7
       limit_all_pin: NO_PIN
       hard_limits: true
       pulloff_mm: 3
       standard_stepper:
         step_pin: gpio.27
-        direction_pin: gpio.33
+        direction_pin: gpio.33:low   # invertido: con + sube hacia su final de carrera (comprobado con el homing)
         disable_pin: gpio.5
 
 # Efector en L_S = GPIO2: gripper (servo) o laser, con M6
@@ -174,7 +180,7 @@ ToolPWM:
   max_pulse_us: 2000
   interlock: true       # con sensor de laser (U22) conectado; si no hay laser, false
   interlock_sensor: tool
-  laser_detect_amps: 0.05
+  laser_detect_amps: 0.03   # el laser apagado consume 0.05-0.13 A medido; sin laser marca 0.00
 
 # PARO (PE) en GPIO32: paro duro + alarma critica. NC = :low  (verificar polaridad con $Pins/? al probar)
 control:

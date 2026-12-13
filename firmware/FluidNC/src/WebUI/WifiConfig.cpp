@@ -10,6 +10,8 @@
 #include "Authentication.h"  // AuthenticationLevel
 
 #include "Main.h"
+#include "System.h"    // sys.state()
+#include "Protocol.h"  // protocol_send_event, fullResetEvent
 
 #include "WebUIServer.h"           // Web_Server::port()
 #include "TelnetServer.h"          // TelnetServer::port()
@@ -95,6 +97,12 @@ namespace WebUI {
     static PasswordSetting* _sta_password;
     static EnumSetting*     _wifi_ps_mode;
     static EnumSetting*     _ntp_enable;
+
+    // STA>AP fallback retry state (see WiFiConfig::pollStaRetry)
+    static constexpr uint32_t STA_RETRY_INTERVAL_MS = 30000;
+    static bool               _sta_retry_active     = false;
+    static bool               _sta_retry_scanning   = false;
+    static uint32_t           _sta_retry_next_ms    = 0;
 
     // RSSI (dBm) -> 0..100 % bar, as WebUI expects.
     static int32_t apSignalPercent(int32_t rssi) {
@@ -671,6 +679,70 @@ namespace WebUI {
             return Error::Ok;
         }
 
+        // STA>AP fallback retry.  FluidNC only tries the station network once at
+        // boot; if it is not visible yet (e.g. a laptop hotspot switched on after
+        // the board) the board stays in AP mode forever.  While in fallback AP
+        // mode, scan for the station SSID in the background and, once it shows
+        // up, restart so the normal boot path connects as a station (and brings
+        // up mDNS and friends).  The restart only happens when the machine is
+        // not doing anything and nobody is using the fallback AP.
+        static bool machineIsQuiet() {
+            auto s = sys.state();
+            return s == State::Idle || s == State::Alarm;
+        }
+
+        static void pollStaRetry() {
+#ifndef ARDUINO_ARCH_RP2040
+            if (!_sta_retry_active || WiFi.getMode() == WIFI_OFF || WiFi.getMode() == WIFI_STA) {
+                return;
+            }
+
+            if (_sta_retry_scanning) {
+                int16_t n = WiFi.scanComplete();
+                if (n == WIFI_SCAN_RUNNING) {
+                    return;
+                }
+                _sta_retry_scanning = false;
+                _sta_retry_next_ms  = millis() + STA_RETRY_INTERVAL_MS;
+
+                const char* ssid  = _sta_ssid->get();
+                bool        found = false;
+                for (int16_t i = 0; i < n; ++i) {
+                    if (strcmp(WiFi.SSID(i).c_str(), ssid) == 0) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    return;
+                }
+                if (!machineIsQuiet() || WiFi.softAPgetStationNum() > 0) {
+                    log_info("STA SSID " << ssid << " is visible; will restart to connect once idle and the AP is unused");
+                    return;
+                }
+                log_info("STA SSID " << ssid << " is now visible, restarting to connect");
+                _sta_retry_active = false;
+                protocol_send_event(&fullResetEvent);
+                return;
+            }
+
+            if ((int32_t)(millis() - _sta_retry_next_ms) < 0) {
+                return;
+            }
+            // Don't disturb the AP (scanning hops channels) while someone is using it
+            if (WiFi.softAPgetStationNum() > 0 || WiFi.scanComplete() == WIFI_SCAN_RUNNING) {
+                _sta_retry_next_ms = millis() + STA_RETRY_INTERVAL_MS;
+                return;
+            }
+            // async, show_hidden=false, passive=false, 300 ms per channel
+            if (WiFi.scanNetworks(true, false, false, 300) == WIFI_SCAN_FAILED) {
+                _sta_retry_next_ms = millis() + STA_RETRY_INTERVAL_MS;
+                return;
+            }
+            _sta_retry_scanning = true;
+#endif
+        }
+
     public:
         WiFiConfig(const char* name) : Module(name) {}
 
@@ -733,6 +805,9 @@ namespace WebUI {
                         WiFi.mode(WIFI_OFF);
                         wifiImpl().onStaFallbackFailure();
                         delay_ms(100);
+                        // Keep looking for the station network while in AP mode (see pollStaRetry)
+                        _sta_retry_active = true;
+                        _sta_retry_next_ms = millis() + STA_RETRY_INTERVAL_MS;
                     }
                     // fall through to fallback to AP mode
                     [[fallthrough]];
@@ -771,7 +846,10 @@ namespace WebUI {
             }
         }
 
-        void poll() { wifiImpl().poll(); }
+        void poll() {
+            pollStaRetry();
+            wifiImpl().poll();
+        }
 
         bool is_radio() override { return true; }
 

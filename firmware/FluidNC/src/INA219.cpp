@@ -6,7 +6,7 @@ INA219 current monitor module.
 Reads up to 5 INA219 sensors on an I2C bus, one sensor per poll() step so the
 main loop is never blocked for long.  Each sensor can trip a MotorOvercurrent
 alarm (State::Alarm, cleared with $X) and the readings can be appended to the
-realtime status report as |Imot:a0,a1,a2,a3,a4.  $INA prints the readings.
+realtime status report as |Imot:a0,a1,a2,a3,a4 and |Vmot:v0,...  $INA prints the readings.
 
 Example config:
 
@@ -91,6 +91,10 @@ namespace {
         uint8_t _over     = 0;
         float   _amps     = 0.0f;
         float   _volts    = 0.0f;
+        bool    _invert   = false;
+
+        // Sign applied to the shunt reading (see the invert config item)
+        float sign() const { return _invert ? -1.0f : 1.0f; }
 
         void group(Configuration::HandlerBase& handler) override {
             // @config i2c_num
@@ -124,6 +128,12 @@ namespace {
             // highest tool number <= the current tool applies; below the first entry,
             // max_amps applies. 0 = measure only for that tool.
             handler.item("tool_max_amps", _toolMaxText, 0, 128);
+
+            // @config invert
+            // @default false
+            // Flip the sign of the current, for a module wired with VIN+ and VIN- swapped
+            // relative to the current flow.  Limits compare the magnitude either way.
+            handler.item("invert", _invert);
         }
 
         // Max amps for the given tool; 0 means no alarm
@@ -329,7 +339,7 @@ namespace {
                 return;
             }
             s._failures = 0;
-            s._amps     = shunt * 10e-6f / s._shuntOhms;
+            s._amps     = s.sign() * shunt * 10e-6f / s._shuntOhms;
             s._volts    = (uint16_t(bus) >> 3) * 0.004f;
 
             float limit = s.limitFor(currentTool());
@@ -535,7 +545,8 @@ namespace {
 
             // @config report_status
             // @default false
-            // Adds |Imot:a0,a1,a2,a3,a4 (amps) to the realtime status report.
+            // Adds |Imot:a0,a1,a2,a3,a4 (amps) and |Vmot:v0,v1,v2,v3,v4 (bus volts) to the
+            // realtime status report.
             handler.item("report_status", _reportStatus);
 
             // @config bitbang
@@ -632,7 +643,7 @@ namespace {
                     if (!readRegister(*s, REG_SHUNT, shunt)) {
                         return false;
                     }
-                    sum += shunt * 10e-6f / s->_shuntOhms;
+                    sum += s->sign() * shunt * 10e-6f / s->_shuntOhms;
                     delay_ms(2);  // a 12-bit conversion takes 532 us
                 }
                 amps = s->_amps = sum / MEASURE_SAMPLES;
@@ -655,6 +666,16 @@ namespace {
                 auto s = _sensors[i];
                 if (s && s->_online) {
                     out << setprecision(2) << s->_amps;
+                }
+            }
+            out << "|Vmot:";
+            for (int i = 0; i < MAX_SENSORS; ++i) {
+                if (i) {
+                    out << ',';
+                }
+                auto s = _sensors[i];
+                if (s && s->_online) {
+                    out << setprecision(2) << s->_volts;
                 }
             }
         }

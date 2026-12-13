@@ -4,6 +4,10 @@
 #include "NutsBolts.h"  // get_ms
 #include "System.h"     // sys
 #include "Machine/MachineConfig.h"
+#include "Settings.h"  // WebCommand
+
+#include <cstring>
+#include <strings.h>  // strcasecmp
 
 #include <driver/rmt.h>
 
@@ -27,6 +31,8 @@ namespace {
     const NeoPixelStatus::Color sectorColor[] = { COLOR_RED, COLOR_GREEN, COLOR_BLUE, COLOR_ORANGE };
 }
 
+static Error neoPixelTest(const char* value, AuthenticationLevel auth_level, Channel& out);
+
 void NeoPixelStatus::setSector(uint8_t start, uint8_t end, Color color) {
     for (uint8_t i = start; i <= end && i < NUM_LEDS; ++i) {
         _leds[i] = color;
@@ -48,14 +54,24 @@ void NeoPixelStatus::init() {
         _lastSteps[i] = Stepping::getSteps(axis_t(i));
     }
     sendData();  // start dark
+    new WebCommand("HIGH|LOW|RED|GREEN|BLUE|WHITE|OFF", WEBCMD, WU, NULL, "NeoPixel/Test", neoPixelTest, anyState);
     log_info("NeoPixel ring: " << int(NUM_LEDS) << " LEDs on gpio." << int(NEO_PIN));
 }
 
 void NeoPixelStatus::poll() {
-    if (!_ready) {
-        return;
+    if (!_ready || _testMode == TestMode::High || _testMode == TestMode::Low) {
+        return;  // in HIGH/LOW test mode the line is held at a fixed level
     }
     uint32_t now = get_ms();
+    if (_testMode == TestMode::Solid) {
+        if (now - _lastUpdateMs >= 100) {
+            _lastUpdateMs = now;
+            setSector(0, NUM_LEDS - 1, _testColor);
+            _forceSend = true;  // keep re-sending so a glitched frame gets corrected
+            sendData();
+        }
+        return;
+    }
     if (now - _lastUpdateMs < 20) {
         return;
     }
@@ -79,8 +95,8 @@ void NeoPixelStatus::poll() {
         }
     }
 
-    // Alarm: whole ring blinks white, 500 ms on / 500 ms off
-    if (sys.state() == State::Alarm && (now / 500) % 2 == 0) {
+    // Alarm (incl. Critical, e.g. after estop): whole ring blinks white, 500 ms on / 500 ms off
+    if ((sys.state() == State::Alarm || sys.state() == State::Critical) && (now / 500) % 2 == 0) {
         setSector(0, NUM_LEDS - 1, COLOR_WHITE);
     }
 
@@ -93,6 +109,7 @@ void NeoPixelStatus::sendData() {
     }
     // Previous frame still going out: try again on the next poll
     if (rmt_wait_tx_done(NEO_RMT, 0) != ESP_OK) {
+        ++_busySkips;
         return;
     }
     int n = 0;
@@ -110,9 +127,74 @@ void NeoPixelStatus::sendData() {
         }
     }
     // The idle line stays low between frames (>= 20 ms), which is the WS2812 reset
-    rmt_write_items(NEO_RMT, items, n, false);
+    esp_err_t err = rmt_write_items(NEO_RMT, items, n, false);
+    if (err != ESP_OK) {
+        ++_sendErrors;
+        _lastError = err;
+        return;
+    }
+    ++_framesSent;
     memcpy(_sent, _leds, sizeof(_leds));
     _forceSend = false;
+}
+
+bool NeoPixelStatus::setTestMode(TestMode mode, Color color) {
+    if (!_ready) {
+        return false;
+    }
+    rmt_wait_tx_done(NEO_RMT, pdMS_TO_TICKS(10));
+    // RMT keeps the pin; while no frame is being sent the line sits at the idle level
+    rmt_set_idle_level(NEO_RMT, true, mode == TestMode::High ? RMT_IDLE_LEVEL_HIGH : RMT_IDLE_LEVEL_LOW);
+    _testMode  = mode;
+    _testColor = color;
+    if (mode == TestMode::Normal || mode == TestMode::Solid) {
+        _forceSend = true;  // repaint the ring on the next poll
+    }
+    return true;
+}
+
+// $NeoPixel/Test           -> report mode and transmit statistics
+// $NeoPixel/Test=HIGH      -> GPIO15 held at 3.3 V (measure NEO on P2 against GND)
+// $NeoPixel/Test=LOW       -> GPIO15 held at 0 V
+// $NeoPixel/Test=RED|GREEN|BLUE|WHITE -> whole ring that color (low brightness), re-sent every 100 ms
+// $NeoPixel/Test=OFF       -> back to normal ring operation
+static Error neoPixelTest(const char* value, AuthenticationLevel auth_level, Channel& out) {
+    (void)auth_level;
+    if (!neopixel_status) {
+        log_error_to(out, "NeoPixel ring not initialised");
+        return Error::InvalidValue;
+    }
+    using M = NeoPixelStatus::TestMode;
+    using C = NeoPixelStatus::Color;
+    if (!value || !*value) {
+        auto m = neopixel_status->testMode();
+        log_msg_to(out,
+                   "NeoPixel test: " << (m == M::High ? "HIGH" : m == M::Low ? "LOW" : m == M::Solid ? "SOLID" : "OFF")
+                                     << " frames=" << neopixel_status->framesSent() << " errors=" << neopixel_status->sendErrors()
+                                     << " busy=" << neopixel_status->busySkips() << " last_err=" << esp_err_to_name(neopixel_status->lastError()));
+        return Error::Ok;
+    }
+    const uint8_t L = 40;  // test brightness: ~16 % so 16 LEDs stay well under 300 mA
+    struct {
+        const char* name;
+        M           mode;
+        C           color;
+    } const options[] = {
+        { "HIGH", M::High, { 0, 0, 0 } },    { "1", M::High, { 0, 0, 0 } },      { "LOW", M::Low, { 0, 0, 0 } },
+        { "0", M::Low, { 0, 0, 0 } },        { "OFF", M::Normal, { 0, 0, 0 } },  { "RED", M::Solid, { L, 0, 0 } },
+        { "GREEN", M::Solid, { 0, L, 0 } },  { "BLUE", M::Solid, { 0, 0, L } },  { "WHITE", M::Solid, { L, L, L } },
+    };
+    for (auto const& o : options) {
+        if (strcasecmp(value, o.name) == 0) {
+            if (!neopixel_status->setTestMode(o.mode, o.color)) {
+                log_error_to(out, "NeoPixel ring: RMT not ready");
+                return Error::InvalidValue;
+            }
+            log_msg_to(out, "NeoPixel test: gpio." << int(NeoPixelStatus::NEO_PIN) << " " << o.name);
+            return Error::Ok;
+        }
+    }
+    return Error::InvalidValue;
 }
 
 // Instancia global para acceso desde el sistema
