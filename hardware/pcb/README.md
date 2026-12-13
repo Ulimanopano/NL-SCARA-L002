@@ -149,6 +149,12 @@ kicad-cli pcb render --side top --quality high -w 1800 -h 1100 --rotate "-45,0,3
 kicad-cli sch export svg -o ../images/esquematico SCARA_LASER_1cara.kicad_sch
 ```
 
+## 👥 Credits
+
+- **Castañeda Islas Yoan:** main designer of the board.
+- **Nava Nolazco Nantai:** helped with the ESP32 pin selection and part of the limit switch
+  configuration.
+
 ## ⚠️ Safety
 
 The board handles 12 V, motors and a laser. Check the power polarity before connecting, set the

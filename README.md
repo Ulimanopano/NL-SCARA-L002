@@ -114,8 +114,8 @@ All credit for the mechanical design goes to How To Mechatronics. **The arm's 3D
 
 ## 🗺️ Roadmap
 
-1. Finish testing the new control board and commit it.
-2. Confirm the board works with FluidNC and calibrate the arm.
+1. Find and fix the cause of the [jobs that stall](software/README.md#jobs-that-stall).
+2. Finish calibrating the arm (steps per degree).
 3. **Design our own arm from scratch.** The How To Mechatronics arm is only our test platform. Once our own robot is ready, its design will be published in this repository.
 
 ## ⚠️ Safety
@@ -124,5 +124,6 @@ This project moves a motorized arm with a **real laser**. Wear laser safety glas
 
 ## 📄 License and credits
 
+- **Control board ([`hardware/pcb/`](hardware/pcb/)):** designed mainly by **Castañeda Islas Yoan**. Nava Nolazco Nantai helped with the ESP32 pin selection and part of the limit switch configuration.
 - **Mechanical design used for testing:** [How To Mechatronics](https://howtomechatronics.com/projects/scara-robot-how-to-build-your-own-arduino-based-robot/) (Dejan).
 - **Firmware:** [`firmware/`](firmware/) is based on [bdring/FluidNC](https://github.com/bdring/FluidNC) and is licensed under **GPLv3** (see [`firmware/LICENSE`](firmware/LICENSE)).
