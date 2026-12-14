@@ -14,7 +14,7 @@ int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     app.setOrganizationName("SCARA Control Studio");   // QSettings (última carpeta de imágenes)
     app.setApplicationName("SCARA Control Studio");
-    app.setApplicationVersion("2.0.0");
+    app.setApplicationVersion(SCARA_APP_VERSION);
 
     if (!app_style::apply(app)) {
         qWarning() << "No se encontró la hoja de estilos :/style/app.qss";

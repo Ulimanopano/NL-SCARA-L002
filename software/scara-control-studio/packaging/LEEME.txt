@@ -1,0 +1,34 @@
+﻿SCARA Control Studio 0.9.0-beta
+===============================
+
+VERSIÓN DE PRUEBA. Solo para el brazo NL-SCARA-L002 con la placa SCARA_LASER_1cara.
+
+ABRIR
+1. Descomprime TODO el ZIP en una carpeta (no lo abras desde dentro del ZIP).
+2. Abre bin\SCARAControlApp.exe. No hay que instalar nada. Necesita Windows 10 u 11 de 64 bits.
+3. Si Windows dice que el editor es desconocido, es porque el programa no está firmado.
+
+PROBAR SIN ROBOT
+Usa la sección "Solo virtual": simula FluidNC dentro de la app y no abre ningún puerto.
+
+USAR EL ROBOT
+1. La placa debe tener el firmware del repositorio y config_pcb_1cara.yaml.
+2. En "Físico-virtual", pestaña "Máquina", conecta por USB o WiFi.
+3. Ten el paro de emergencia a la mano y haz homing antes de cualquier trabajo.
+4. Haz la primera prueba con "Láser conectado" desmarcado: solo se mueven los motores.
+
+SEGURIDAD
+- Esc es el PARO en toda la app, pero no sustituye al paro físico.
+- Con láser: lentes adecuados para ese láser y nunca lo dejes solo.
+
+PENDIENTE DE CONFIRMAR EN EL BRAZO
+- Arreglos de los trabajos que se trababan (frenadas en raster, aviso "Trabajo trabado").
+- Grados reales de J1 y J2, signo de θ2 y polaridad del paro físico.
+
+CRÉDITOS
+- Diseño mecánico y modelo 3D del brazo: How To Mechatronics (Dejan), https://howtomechatronics.com
+- Placa de control: Castañeda Islas Yoan, con ayuda de Nava Nolazco Nantai.
+- Firmware: basado en FluidNC (GPLv3). Interfaz: Qt 6.
+
+ESTE ZIP INCLUYE EL MODELO 3D DE HOW TO MECHATRONICS: es para pruebas del equipo, no lo publiques.
+Código: https://github.com/Ulimanopano/NL-SCARA-L002

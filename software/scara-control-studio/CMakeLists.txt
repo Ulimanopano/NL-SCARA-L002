@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
-project(SCARAControlApp)
+project(SCARAControlApp VERSION 0.9.0)
+set(SCARA_VERSION_LABEL "${PROJECT_VERSION}-beta")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -165,6 +166,7 @@ else()
     add_executable(${PROJECT_NAME} src/main_new.cpp)
 endif()
 target_link_libraries(${PROJECT_NAME} PRIVATE scara_app)
+target_compile_definitions(${PROJECT_NAME} PRIVATE SCARA_APP_VERSION="${SCARA_VERSION_LABEL}")
 
 # Modelo 3D por piezas, dentro del ejecutable: una malla por pieza + catálogo
 # (:/models/scara/parts/...)
@@ -257,6 +259,8 @@ qt_generate_deploy_app_script(
     NO_UNSUPPORTED_PLATFORM_ERROR
 )
 install(SCRIPT ${deploy_script})
+# icuuc.dll es de Windows (10 o posterior): se usa la de cada equipo, no una copia
+install(CODE "file(REMOVE \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/bin/icuuc.dll\")")
 
 # Install the executable and assets
 install(TARGETS SCARAControlApp
@@ -264,17 +268,22 @@ install(TARGETS SCARAControlApp
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
-install(DIRECTORY assets/ DESTINATION bin/assets)
 install(DIRECTORY config/ DESTINATION bin/config)
+install(FILES packaging/LEEME.txt DESTINATION .)
+# Los STL del brazo no se instalan sueltos: si están en assets/ al compilar,
+# quedan DENTRO del ejecutable. No publicar un ZIP compilado con ellos.
 
-# CPack configuration
-include(CPack)
-set(CPACK_PACKAGE_NAME "SCARAControlApp")
-set(CPACK_PACKAGE_VERSION "1.0.0")
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "SCARA Robot Control Application")
-set(CPACK_PACKAGE_VENDOR "Your Company")
-set(CPACK_PACKAGE_CONTACT "your.email@example.com")
+# DLL de Visual C++ junto al ejecutable: no hace falta instalar nada
+set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION bin)
+include(InstallRequiredSystemLibraries)
+
+# ZIP: cpack -C Release (las variables van antes de include(CPack))
 set(CPACK_GENERATOR "ZIP")
+set(CPACK_PACKAGE_NAME "SCARA-Control-Studio")
+set(CPACK_PACKAGE_VERSION "${SCARA_VERSION_LABEL}")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "SCARA arm control application")
+set(CPACK_PACKAGE_VENDOR "NL-SCARA-L002")
+include(CPack)
 
 # --- Tests ---
 enable_testing()

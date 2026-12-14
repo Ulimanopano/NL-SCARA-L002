@@ -1,5 +1,6 @@
 #include "robot_session.h"
 #include "laser_filter.h"
+#include <QDir>
 #include <QFile>
 #include <QTextStream>
 #include <QTimer>
@@ -943,8 +944,9 @@ QString RobotSession::startProgram(const QString& gcode) {
         }
     }
 
-    // El streamer lee de archivo
-    const QString temp_path = "temp_gcode.ngc";
+    // El streamer lee de archivo. Va en la carpeta temporal del usuario: la de la
+    // app puede ser de solo lectura (p. ej. Archivos de programa)
+    const QString temp_path = QDir::temp().filePath("scara_control_studio_job.ngc");
     QFile temp_file(temp_path);
     if (!temp_file.open(QIODevice::WriteOnly | QIODevice::Text)) {
         return "No se pudo crear el archivo temporal para el G-code.";

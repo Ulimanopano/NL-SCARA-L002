@@ -1,5 +1,6 @@
 // RobotSession con un backend FALSO: no se abre ningún puerto ni se manda nada
 // a un robot. Los reportes de FluidNC (Idle/Run/Jog...) se simulan.
+#include <QDir>
 #include <QtTest>
 #include <memory>
 #include "app/robot_session.h"
@@ -463,7 +464,7 @@ private slots:
     }
 
     static QString lastProgram() {
-        QFile file("temp_gcode.ngc");
+        QFile file(QDir::temp().filePath("scara_control_studio_job.ngc"));
         return file.open(QIODevice::ReadOnly | QIODevice::Text) ? QString::fromUtf8(file.readAll())
                                                                  : QString();
     }
